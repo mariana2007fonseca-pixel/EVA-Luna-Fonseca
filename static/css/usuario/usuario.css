@@ -1,0 +1,489 @@
+/* ════════════════════════════════════════════════
+   LOGIN — todo el color sale de variables del tema
+   Los valores de :root son el respaldo (tema oscuro por defecto).
+   ════════════════════════════════════════════════ */
+
+:root {
+  /* Respaldo: se sobrescriben cuando se aplica un tema */
+  --azul-oscuro: #011936;
+  --azul-medio:  #0F3B6C;
+  --azul-claro:  #4DA8DA;
+  --fondo:       #060c16;
+  --fondo-card:  #0D1B2E;
+  --fondo-card2: #111f33;
+  --texto:       #E8EDF2;
+  --texto-muted: #7a9bbf;
+  --rojo:        #e87070;
+  --verde:       #5edb97;
+
+  --azul-borde: color-mix(in srgb, var(--azul-claro) 35%, transparent);
+  --azul-glow:  color-mix(in srgb, var(--azul-claro) 15%, transparent);
+  --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  height: 100%;
+  overflow-y: auto !important;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--texto);
+  min-height: 100%;
+  height: auto !important;
+  overflow-y: auto !important;
+  position: relative;
+  background-color: var(--fondo);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    var(--fondo) 0%,
+    color-mix(in srgb, var(--azul-medio) 92%, var(--fondo)) 50%,
+    var(--fondo) 100%
+  );
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 65% 35%, color-mix(in srgb, var(--azul-medio) 50%, transparent) 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 80%, color-mix(in srgb, var(--azul-oscuro) 40%, transparent) 0%, transparent 50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cys-wrap {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  height: auto !important;
+  overflow: visible !important;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.cys-card {
+  background: var(--fondo-card);
+  border: 1px solid var(--azul-borde);
+  border-radius: 18px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.7), 0 0 20px var(--azul-glow);
+  width: 100%;
+  max-width: 420px;
+  padding: 2.5rem;
+  margin-top: auto;
+  margin-bottom: auto;
+  align-self: center;
+}
+
+.cys-logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--azul-claro);
+  box-shadow: 0 0 0 4px var(--azul-glow), 0 0 20px var(--azul-glow);
+  display: block;
+  margin: 0 auto 1.5rem;
+}
+
+.cys-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--texto);
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.cys-label {
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--texto-muted);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: .35rem;
+}
+
+.cys-input {
+  background: var(--fondo-card2) !important;
+  border: 1px solid var(--azul-borde) !important;
+  color: var(--texto) !important;
+  border-radius: var(--radius) !important;
+  padding: .75rem 1rem !important;
+  font-size: .88rem !important;
+  width: 100%;
+  transition: all .22s ease;
+}
+
+.cys-input:focus {
+  border-color: var(--azul-claro) !important;
+  box-shadow: 0 0 0 3px var(--azul-glow) !important;
+  outline: none !important;
+}
+
+.cys-input::placeholder { color: var(--texto-muted) !important; }
+
+/* ── Input con ojo ── */
+.cys-input-eye {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cys-input-eye .cys-input { padding-right: 2.6rem !important; }
+
+.cys-eye-btn {
+  position: absolute;
+  right: .75rem;
+  background: transparent;
+  border: none;
+  color: color-mix(in srgb, var(--azul-claro) 40%, transparent);
+  cursor: pointer;
+  padding: 0;
+  font-size: .95rem;
+  transition: color .2s;
+  line-height: 1;
+  z-index: 2;
+}
+
+.cys-eye-btn:hover { color: var(--azul-claro); }
+
+/* ── Ícono dentro del input (izquierda) ── */
+.cys-field-icon {
+  position: absolute;
+  left: .85rem;
+  color: color-mix(in srgb, var(--azul-claro) 50%, transparent);
+  font-size: .9rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Botón primario ── */
+.cys-btn-primary {
+  background: var(--azul-claro);
+  color: var(--azul-oscuro);
+  border: none;
+  border-radius: var(--radius);
+  padding: .75rem;
+  width: 100%;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: .95rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .22s ease;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--azul-claro) 40%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+}
+
+.cys-btn-primary:hover {
+  background: color-mix(in srgb, var(--azul-claro) 85%, white);
+  transform: translateY(-2px);
+}
+
+.cys-divider {
+  height: 1px;
+  background: var(--azul-borde);
+  margin: 1.25rem 0;
+}
+
+.cys-btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: transparent;
+  border: 1px solid var(--azul-borde);
+  border-radius: 8px;
+  color: var(--azul-claro);
+  font-size: .75rem;
+  font-weight: 500;
+  padding: .45rem .85rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .2s ease;
+}
+
+.cys-btn-link:hover {
+  background: var(--azul-glow);
+  border-color: var(--azul-claro);
+  color: var(--azul-claro);
+}
+
+/* ── Mensajes de alerta (legacy) ── */
+.cys-msg {
+  border-radius: 8px;
+  padding: .65rem .9rem;
+  font-size: .8rem;
+  margin-bottom: 1rem;
+  display: none;
+}
+
+.cys-msg--ok {
+  background: color-mix(in srgb, var(--verde) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--verde) 35%, transparent);
+  color: var(--verde);
+}
+
+.cys-msg--err {
+  background: color-mix(in srgb, var(--rojo) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rojo) 35%, transparent);
+  color: var(--rojo);
+}
+
+/* ── Shake ── */
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-8px); }
+  40%      { transform: translateX(8px); }
+  60%      { transform: translateX(-5px); }
+  80%      { transform: translateX(5px); }
+}
+
+.shake { animation: shake .4s ease; }
+
+/* ── Autocompletado ── */
+.cys-input:-webkit-autofill,
+.cys-input:-webkit-autofill:hover,
+.cys-input:-webkit-autofill:focus,
+.cys-input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--texto) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--fondo-card2) inset !important;
+  box-shadow: 0 0 0 1000px var(--fondo-card2) inset !important;
+  border: 1px solid var(--azul-borde) !important;
+  caret-color: var(--texto);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* ── Hint dinámico ── */
+.cys-login-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  margin-top: .45rem;
+  padding: .45rem .7rem;
+  border-radius: 8px;
+  font-size: .72rem;
+  line-height: 1.5;
+  animation: hintFadeIn .18s ease;
+}
+
+@keyframes hintFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.cys-login-hint--doc {
+  background: color-mix(in srgb, var(--azul-claro) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 22%, transparent);
+  color: var(--azul-claro);
+}
+
+.cys-login-hint--user {
+  background: color-mix(in srgb, var(--verde) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--verde) 22%, transparent);
+  color: var(--verde);
+}
+
+.cys-login-hint i {
+  margin-top: .1rem;
+  flex-shrink: 0;
+  font-size: .8rem;
+}
+
+/* ── Badge de método ── */
+.cys-method-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  font-size: .73rem;
+  font-weight: 600;
+  color: var(--azul-claro);
+  background: color-mix(in srgb, var(--azul-claro) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 22%, transparent);
+  border-radius: 20px;
+  padding: .35rem 1rem;
+  width: auto;
+  margin: 0 auto;
+}
+
+.cys-method-badge--otp {
+  color: var(--verde);
+  background: color-mix(in srgb, var(--verde) 8%, transparent);
+  border-color: color-mix(in srgb, var(--verde) 22%, transparent);
+}
+
+/* ════════════════════════════════════════════════
+   ESTILOS EN LÍNEA EXTRAÍDOS
+   ════════════════════════════════════════════════ */
+
+.hidden-display { display: none; }
+.msg-display-block { display: block; }
+.icon-small { font-size: 0.75rem; }
+
+.cys-desc {
+  font-size: 0.78rem;
+  color: var(--texto-muted);
+  line-height: 1.6;
+}
+
+.btn-title { font-size: 0.85rem; font-weight: 600; }
+.btn-subtitle { font-size: 0.72rem; opacity: 0.75; }
+
+.input-email-left-padding { padding-left: 2.6rem !important; }
+
+.otp-input-custom {
+  letter-spacing: 0.5rem;
+  font-size: 1.4rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.timer-span { font-weight: 700; margin-left: 0.25rem; }
+
+/* ══════════════════════════════════════════════
+   OVERLAY ACCESO CONCEDIDO / DENEGADO
+══════════════════════════════════════════════ */
+.cys-access-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--fondo) 85%, transparent);
+  backdrop-filter: blur(6px);
+  animation: accessOverlayIn .25s ease both;
+  transition: opacity .2s ease;
+}
+
+@keyframes accessOverlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.cys-access-box {
+  background: var(--fondo-card);
+  border-radius: 20px;
+  padding: 2.5rem 2.75rem;
+  text-align: center;
+  max-width: 320px;
+  width: 90%;
+  animation: accessBoxIn .35s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes accessBoxIn {
+  from { opacity: 0; transform: translateY(16px) scale(.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cys-access-box--ok {
+  border: 1px solid color-mix(in srgb, var(--verde) 35%, transparent);
+  box-shadow: 0 0 50px color-mix(in srgb, var(--verde) 15%, transparent), 0 20px 60px rgba(0,0,0,.6);
+}
+
+.cys-access-box--err {
+  border: 1px solid color-mix(in srgb, var(--rojo) 40%, transparent);
+  box-shadow: 0 0 50px color-mix(in srgb, var(--rojo) 15%, transparent), 0 20px 60px rgba(0,0,0,.6);
+}
+
+.cys-access-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 2rem;
+}
+
+.cys-access-icon--ok {
+  background: color-mix(in srgb, var(--verde) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--verde) 35%, transparent);
+  color: var(--verde);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--verde) 20%, transparent);
+  animation: accessPulseOk 1s ease infinite;
+}
+
+.cys-access-icon--err {
+  background: color-mix(in srgb, var(--rojo) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rojo) 40%, transparent);
+  color: var(--rojo);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--rojo) 20%, transparent);
+}
+
+@keyframes accessPulseOk {
+  0%,100% { box-shadow: 0 0 20px color-mix(in srgb, var(--verde) 20%, transparent); }
+  50%     { box-shadow: 0 0 38px color-mix(in srgb, var(--verde) 40%, transparent); }
+}
+
+.cys-access-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: .5rem;
+}
+
+.cys-access-title--ok  { color: var(--verde); }
+.cys-access-title--err { color: var(--rojo); }
+
+.cys-access-sub {
+  font-size: .8rem;
+  color: var(--texto-muted);
+  line-height: 1.55;
+  margin-bottom: 1.25rem;
+}
+
+.cys-access-spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid color-mix(in srgb, var(--verde) 20%, transparent);
+  border-top-color: var(--verde);
+  border-radius: 50%;
+  margin: 0 auto;
+  animation: accessSpin .7s linear infinite;
+}
+
+@keyframes accessSpin { to { transform: rotate(360deg); } }
+
+.cys-access-btn {
+  background: var(--azul-claro);
+  color: var(--azul-oscuro);
+  border: none;
+  border-radius: 10px;
+  padding: .6rem 1.4rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.cys-access-btn:hover {
+  background: color-mix(in srgb, var(--azul-claro) 85%, white);
+  transform: translateY(-1px);
+}

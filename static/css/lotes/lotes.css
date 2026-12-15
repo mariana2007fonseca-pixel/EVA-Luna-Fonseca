@@ -1,0 +1,579 @@
+/* ══════════════════════════════════════════
+   REGISTRAR LOTE — estilos extraídos del inline
+   Los textos pasan por tokens propios (--lt-*).
+   Se derivan de --texto (variable del sistema de temas de base.js),
+   así se adaptan solos a cualquier tema (oscuro, claro, sepia...).
+   ══════════════════════════════════════════ */
+
+:root {
+  --lt-titulo:      var(--texto, #dce8f2);                                   /* títulos */
+  --lt-label:       color-mix(in srgb, var(--texto, #dce8f2) 65%, transparent); /* etiquetas de tarjetas */
+  --lt-sub:         color-mix(in srgb, var(--texto, #dce8f2) 55%, transparent); /* subtítulos / hints */
+  --lt-hint:        color-mix(in srgb, var(--texto, #dce8f2) 50%, transparent); /* hint dentro de label */
+  --lt-num:         var(--texto, #ffffff);                                   /* cifras de las tarjetas */
+  --lt-input:       var(--texto, #c8d6e5);                                   /* texto de campos y desplegable */
+  --lt-date:        var(--texto, #ffffff);                                   /* texto de inputs de fecha */
+  --lt-placeholder: color-mix(in srgb, var(--texto, #c8d6e5) 50%, transparent);
+  --lt-error:       #E0554F;
+  --lt-date-icon-filter: invert(1);                                          /* ícono del calendario */
+}
+
+/* El ícono del calendario sí necesita saber si el tema es claro */
+html[data-theme="claro"],
+html[data-theme="light"],
+html[data-theme="sepia"] {
+  --lt-date-icon-filter: none;
+}
+
+.precio-hint { font-size: .72rem; color: var(--lt-sub); margin-top: 4px; }
+.section-divider { border: none; border-top: 1px solid rgba(77,168,218,0.14); margin: 1rem 0; }
+.precio-prefix {
+  background: rgba(77,168,218,.14);
+  border: 1px solid var(--inv-border);
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  color: var(--inv-azul);
+  padding: 0 12px;
+  font-weight: 600;
+  font-size: .9rem;
+  display: flex; align-items: center;
+}
+.inv-input-precio { border-radius: 0 8px 8px 0 !important; border-left: none !important; }
+
+.collapse-panel { background: var(--inv-card2, #1e3f5e); border: 1px solid rgba(77,168,218,0.18); border-radius: 10px; }
+
+/* Inputs de fecha (registro de lote) */
+.inv-input[type="date"] { color: var(--lt-date) !important; }
+.inv-input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: var(--lt-date-icon-filter);
+  cursor: pointer;
+}
+input[type="datetime-local"],
+input[type="date"],
+input[type="time"] { color-scheme: light; }
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator { filter: var(--lt-date-icon-filter); cursor: pointer; }
+
+/* Placeholders de los campos del formulario de lote */
+.inv-input::placeholder {
+  color: var(--lt-placeholder);
+  opacity: 1;
+}
+
+/* Dropdown "presentación" del formulario de lote */
+.btn#presentacion-lote-btn,
+button#presentacion-lote-btn {
+  background-color: var(--inv-card2) !important;
+  background-image: none !important;
+  border: 1px solid rgba(77, 168, 218, 0.35) !important;
+  color: var(--lt-input) !important;
+  font-size: .9rem !important;
+  border-radius: 8px !important;
+  padding: .55rem 1rem !important;
+  box-shadow: none !important;
+}
+.btn#presentacion-lote-btn:hover,
+.btn#presentacion-lote-btn:focus,
+.btn#presentacion-lote-btn:active,
+.btn#presentacion-lote-btn.show {
+  background-color: var(--inv-card2) !important;
+  border-color: var(--inv-azul) !important;
+  color: var(--lt-input) !important;
+  box-shadow: 0 0 0 2px rgba(77, 168, 218, .2) !important;
+}
+#presentacion-lote-btn + .dropdown-menu {
+  background-color: var(--inv-card2) !important;
+  border: 1px solid rgba(77, 168, 218, 0.35) !important;
+}
+.lote-icon-box i {
+  color: #CF9C48;
+  font-size: 2.1rem;
+}
+
+.lote-titulo {
+  color: var(--lt-titulo);
+  letter-spacing: .08em;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.4rem;
+}
+
+.lote-subtitulo {
+  color: var(--lt-sub);
+  font-size: .7rem;
+}
+
+.lote-label-hint {
+  color: var(--lt-hint);
+  font-size: .72rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.lote-precio-input {
+  border-radius: 0 8px 8px 0 !important;
+  border-left: none !important;
+}
+
+button.lote-btn-crear,
+.lote-btn-crear {
+  background-color: #3b9ad6 !important;
+  color: #0d1b2a !important;
+  border: none !important;
+  font-size: 1.05rem;
+}
+button.lote-btn-crear:hover,
+.lote-btn-crear:hover,
+button.lote-btn-crear:focus,
+.lote-btn-crear:focus,
+button.lote-btn-crear:active,
+.lote-btn-crear:active {
+  background-color: #4fb3f0 !important;
+  color: #0d1b2a !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Dropdown presentación lote — botón */
+.lote-presentacion-btn {
+  background: var(--inv-card2, #0a1e38);
+  border: 1px solid rgba(77, 168, 218, .35);
+  color: var(--lt-input);
+  font-size: .9rem;
+  border-radius: 8px;
+  padding: .55rem 1rem;
+}
+
+/* Dropdown presentación lote — menú */
+.lote-presentacion-menu {
+  background: var(--inv-card2, #0d1b2a);
+  border: 1px solid rgba(0, 54, 83, .46);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.lote-presentacion-menu .dropdown-header {
+  color: #4DA8DA;
+  font-size: .72rem;
+  letter-spacing: .05em;
+}
+.lote-presentacion-menu .dropdown-item {
+  color: var(--lt-input);
+  font-size: .85rem;
+  padding-left: 1.5rem;
+}
+.lote-presentacion-menu .dropdown-item:hover,
+.lote-presentacion-menu .dropdown-item:focus {
+  background: var(--azul-glow, rgba(77, 168, 218, 0.15));
+  color: var(--lt-input);
+}
+
+/* Stat mini — panel derecho */
+.lote-stat-label {
+  color: var(--lt-label);
+  font-size: .68rem;
+  letter-spacing: .05em;
+}
+.lote-stat-value-success {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--lt-num);
+}
+.lote-stat-value-info {
+  color: var(--lt-num);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.lote-stat-mini--info {
+  border-color: rgba(77, 168, 218, 0.22) !important;
+}
+
+/* Panel gráfico proveedores */
+.lote-panel-titulo {
+  color: var(--lt-titulo);
+  font-size: .75rem;
+  letter-spacing: .05em;
+}
+.lote-chart-wrap {
+  min-height: 175px;
+}
+/* ── Íconos con color/opacidad (antes inline) ── */
+.lote-icon-opacidad {
+  color:  #CF9C48;
+  opacity: .7;
+}
+
+.lote-icon-info {
+  color:  #CF9C48;
+  opacity: .7;
+}
+
+.lote-icon-azul {
+  color: #4DA8DA;
+}
+/* Ocultar spinner nativo (se reemplaza por el propio) */
+.lote-precio-input::-webkit-outer-spin-button,
+.lote-precio-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.lote-precio-input[type="number"] {
+  appearance: textfield;
+  -webkit-appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+/* Contenedor del input + spinners propios */
+.lote-precio-wrap {
+  position: relative;
+}
+.lote-precio-wrap .inv-input-precio {
+  padding-right: 34px !important;
+}
+
+.lote-precio-spinners {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  display: flex;
+  flex-direction: column;
+  width: 28px;
+  border-left: 1px solid rgba(77,168,218,0.25);
+}
+
+.lote-spin-btn {
+  flex: 1;
+  background: rgba(77,168,218,0.08);
+  border: none;
+  color: #4DA8DA;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s;
+}
+.lote-spin-btn:hover {
+  background: rgba(77,168,218,0.22);
+}
+.lote-spin-up {
+  border-radius: 0 8px 0 0;
+  border-bottom: 1px solid rgba(77,168,218,0.2);
+}
+.lote-spin-down {
+  border-radius: 0 0 8px 0;
+}
+/* Ocultar spinner nativo del campo Cantidad + usar spinners propios */
+.lote-cantidad-input::-webkit-outer-spin-button,
+.lote-cantidad-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.lote-cantidad-input[type="number"] {
+  appearance: textfield;
+  -webkit-appearance: textfield;
+  -moz-appearance: textfield;
+}
+.lote-cantidad-wrap {
+  position: relative;
+}
+.lote-cantidad-wrap .lote-cantidad-input {
+  padding-right: 34px !important;
+}
+
+/* ══════════════════════════════════════════
+   DROPZONE IMAGEN DE LOTE
+   ══════════════════════════════════════════ */
+.lote-imagen-dropzone {
+  position: relative;
+  border: 2px dashed color-mix(in srgb, var(--inv-azul) 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--inv-azul) 4%, var(--inv-card2));
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color .18s, background .18s;
+  overflow: hidden;
+}
+.lote-imagen-dropzone:hover,
+.lote-imagen-dropzone--activo {
+  border-color: var(--inv-azul);
+  background: color-mix(in srgb, var(--inv-azul) 10%, var(--inv-card2));
+}
+.lote-imagen-dropzone__contenido {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: 1rem 1.25rem;
+  text-align: left;
+}
+.lote-imagen-dropzone__icono {
+  flex-shrink: 0;
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  background: rgba(207,156,72,.15);
+  color: #CF9C48;
+  display:flex; align-items:center; justify-content:center;
+  font-size: 1.3rem;
+}
+.lote-imagen-dropzone__texto { display:flex; flex-direction:column; font-size:.82rem; color: var(--inv-texto); }
+.lote-imagen-dropzone__sub { font-size:.7rem; color: var(--inv-muted); margin-top:2px; }
+
+.lote-imagen-preview {
+  position: relative;
+  width: 100%;
+  height: 160px;
+}
+.lote-imagen-preview img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lote-imagen-remove-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(13,27,42,.75);
+  color: #fff;
+  display:flex; align-items:center; justify-content:center;
+  cursor: pointer;
+  transition: background .15s;
+}
+.lote-imagen-remove-btn:hover { background: rgba(207,80,80,.9); }
+/* ── Buscador dentro del desplegable de presentaciones ── */
+.lote-buscador-item {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: .5rem .75rem;
+  background: var(--inv-card2, #0d1b2a);
+  border-bottom: 1px solid rgba(77, 168, 218, .2);
+}
+.lote-buscador-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.lote-buscador-wrap i {
+  position: absolute;
+  left: .75rem;
+  color: #4DA8DA;
+  font-size: .85rem;
+  pointer-events: none;
+}
+.lote-buscador-input {
+  width: 100%;
+  background: var(--inv-card2, #0a1e38);
+  border: 1px solid rgba(77, 168, 218, .35);
+  color: var(--lt-input);
+  border-radius: 6px;
+  padding: .45rem .75rem .45rem 2.1rem;
+  font-size: .85rem;
+}
+.lote-buscador-input:focus {
+  outline: none;
+  border-color: #4DA8DA;
+}
+.lote-buscador-input::placeholder {
+  color: var(--lt-placeholder);
+}
+.lote-sin-resultados {
+  color: var(--lt-label);
+}
+
+/* ── Error de validación en rojo, debajo del campo ── */
+.aviso-validacion--inline {
+  color: var(--lt-error);
+  font-size: .75rem;
+  margin-top: .35rem;
+}
+
+/* ══════════════════════════════════════════
+   MENÚ EXPORTAR (Excel / PDF / Imprimir)
+   Sin parpadeo azul: el botón se ve IGUAL en todos los estados
+   (normal, hover, foco, clic, abierto) y sin transiciones.
+   Las opciones solo se resaltan en gris neutro.
+   ══════════════════════════════════════════ */
+.exp-wrap {
+  --exp-accent: var(--azul-claro, #4da8da);
+  --exp-accent-soft: var(--azul-glow, rgba(77, 168, 218, 0.15));
+  --exp-surface-alt: var(--fondo-card2, #12243c);
+  --exp-border: var(--azul-borde, rgba(77, 168, 218, 0.2));
+  --exp-text: var(--texto, #eef3fb);
+  --exp-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --exp-hover-neutro: rgba(128, 128, 128, 0.18);
+
+  position: relative;
+  display: inline-block;
+}
+
+.exp-wrap,
+.exp-wrap * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Botón Exportar: MISMO aspecto en todos los estados */
+.exp-wrap .exp-btn,
+.exp-wrap .exp-btn:hover,
+.exp-wrap .exp-btn:focus,
+.exp-wrap .exp-btn:focus-visible,
+.exp-wrap .exp-btn:active,
+.exp-wrap .exp-btn.show,
+.exp-wrap .exp-btn.active,
+.exp-wrap.show > .exp-btn,
+.exp-wrap .exp-btn:first-child:active {
+  --bs-btn-color: var(--exp-text);
+  --bs-btn-bg: var(--exp-accent-soft);
+  --bs-btn-border-color: var(--exp-accent);
+  --bs-btn-hover-color: var(--exp-text);
+  --bs-btn-hover-bg: var(--exp-accent-soft);
+  --bs-btn-hover-border-color: var(--exp-accent);
+  --bs-btn-active-color: var(--exp-text);
+  --bs-btn-active-bg: var(--exp-accent-soft);
+  --bs-btn-active-border-color: var(--exp-accent);
+  --bs-btn-focus-shadow-rgb: 0, 0, 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  box-sizing: border-box;
+  background: var(--exp-accent-soft) !important;
+  background-color: var(--exp-accent-soft) !important;
+  background-image: none !important;
+  border: 1px solid var(--exp-accent) !important;
+  border-radius: 999px !important;
+  color: var(--exp-text) !important;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  padding: 0 22px !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+  outline: none !important;
+  transition: none !important;
+}
+.exp-wrap .exp-btn::after { display: none !important; }
+.exp-wrap .exp-btn .exp-chevron {
+  font-size: 11px;
+  transition: transform .15s ease;
+}
+.exp-wrap .exp-btn.show .exp-chevron { transform: rotate(180deg); }
+
+/* Menú desplegable */
+.exp-wrap .exp-menu {
+  --bs-dropdown-link-color: var(--exp-text);
+  --bs-dropdown-link-hover-color: var(--exp-text);
+  --bs-dropdown-link-hover-bg: var(--exp-hover-neutro);
+  --bs-dropdown-link-active-color: var(--exp-text);
+  --bs-dropdown-link-active-bg: transparent;
+  background-color: var(--exp-surface-alt) !important;
+  border: 1px solid var(--exp-border) !important;
+  border-radius: 20px !important;
+  padding: 6px !important;
+  margin-top: 6px !important;
+  min-width: 100% !important;
+  width: max-content !important;
+  box-shadow: var(--exp-shadow) !important;
+  z-index: 1030;
+}
+.exp-wrap .exp-menu .dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 11px 16px !important;
+  font-size: 14px !important;
+  color: var(--exp-text) !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+/* Clic / foco / activo: sin color (anula el azul de Bootstrap) */
+.exp-wrap .exp-menu .dropdown-item:focus,
+.exp-wrap .exp-menu .dropdown-item:active,
+.exp-wrap .exp-menu .dropdown-item.active {
+  background: transparent !important;
+  color: var(--exp-text) !important;
+}
+/* Solo hover (mouse) o :focus-visible (teclado): gris neutro */
+.exp-wrap .exp-menu .dropdown-item:hover,
+.exp-wrap .exp-menu .dropdown-item:focus-visible {
+  background: var(--exp-hover-neutro) !important;
+  color: var(--exp-text) !important;
+}
+.exp-wrap .exp-menu .dropdown-item i { font-size: 17px; }
+.exp-wrap .exp-ico-excel { color: #22c55e !important; }
+.exp-wrap .exp-ico-pdf   { color: #ef4444 !important; }
+.exp-wrap .exp-ico-print { color: #2f7fd1 !important; }
+
+/* ── Aviso discreto de exportación (abajo a la derecha) ── */
+.exp-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2000;
+  background: var(--fondo-card2, #12243c);
+  color: var(--texto, #eef3fb);
+  border: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.35));
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.exp-toast--visible { opacity: 1; transform: none; }
+.exp-toast--error   { border-color: var(--lt-error, #E0554F); }
+
+/* ── Iframe invisible para imprimir sin abrir pestaña ── */
+.exp-print-frame {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media print {
+  .exp-toast { display: none !important; }
+}
+/* ── Textos: primera letra en mayúscula, el resto en minúscula ── */
+.lote-titulo,
+.lote-subtitulo,
+.lote-stat-label,
+.lote-panel-titulo,
+.lote-presentacion-menu .dropdown-header {
+  display: block;
+  text-transform: lowercase !important;
+}
+.lote-titulo::first-letter,
+.lote-subtitulo::first-letter,
+.lote-stat-label::first-letter,
+.lote-panel-titulo::first-letter,
+.lote-presentacion-menu .dropdown-header::first-letter {
+  text-transform: uppercase !important;
+}
+/* ── Etiquetas del formulario: primera en mayúscula, resto en minúscula ── */
+#form-lote .inv-label {
+  display: block;
+  text-transform: lowercase !important;
+}
+
+#form-lote .inv-label::first-letter {
+  text-transform: uppercase !important;
+}

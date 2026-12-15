@@ -1,0 +1,985 @@
+/* El aside no es texto para seleccionar: evita el resaltado azul
+   (sobre todo visible en los flyouts del modo compacto) */
+#sidebarRight,
+#sidebarRight * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ============================================================
+   LADO DEL ASIDE (izquierda / derecha)
+   - aside.js alterna offcanvas-end / offcanvas-start y pone
+     data-aside-lado="izquierda|derecha" en <html>
+   - Se reinician left/right para que ningún CSS previo lo desalinee
+   ============================================================ */
+#sidebarRight.offcanvas-end {
+  left: auto !important;
+  right: 0 !important;
+}
+#sidebarRight.offcanvas-start {
+  left: 0 !important;
+  right: auto !important;
+}
+
+/* Animación al cambiar de lado con el aside abierto */
+@keyframes cysSbFlipIzq {
+  from { opacity: 0; transform: translateX(-28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes cysSbFlipDer {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+#sidebarRight.cys-sb-flip.offcanvas-start { animation: cysSbFlipIzq .3s ease; }
+#sidebarRight.cys-sb-flip.offcanvas-end   { animation: cysSbFlipDer .3s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  #sidebarRight.cys-sb-flip { animation: none !important; }
+}
+
+/* ============================================================
+   ASIDE A LA IZQUIERDA — espejo del layout de base.css
+   base.css (aside a la derecha) hace esto:
+     body.sidebar-open .cys-header/.cys-subnav { right: offset }
+     body.sidebar-open .cys-main { width: calc(100% - offset) }
+   Aquí se espeja SOLO cuando el aside está a la izquierda.
+   IMPORTANTE: el hueco se descuenta UNA sola vez, en .cys-main
+   (no en #cys-page-wrap; si no, se descuenta dos veces y la
+   página se corta a la derecha).
+   --sidebar-offset lo publica aside.js (290px / 84px).
+   ============================================================ */
+
+/* Borde y sombra del aside del lado del contenido */
+html[data-aside-lado="izquierda"] #sidebarRight {
+  border-left: none !important;
+  border-right: 1px solid var(--azul-borde) !important;
+  box-shadow: none !important;
+}
+html[data-aside-lado="izquierda"] #sidebarRight.show {
+  box-shadow: 8px 0 32px rgba(0,0,0,.6) !important;
+}
+
+/* Header y franja del título: el hueco va a la izquierda */
+html[data-aside-lado="izquierda"] .cys-header,
+html[data-aside-lado="izquierda"] .cys-subnav {
+  transition: left .3s ease, right .3s ease;
+}
+html[data-aside-lado="izquierda"] body.sidebar-open .cys-header,
+html[data-aside-lado="izquierda"] body.sidebar-open .cys-subnav {
+  left: var(--sidebar-offset, 290px);
+  right: 0;
+}
+
+/* Contenido: margen a la izquierda y ancho restante */
+html[data-aside-lado="izquierda"] .cys-main {
+  transition: width .3s ease, margin-left .3s ease;
+  /* La barra de scroll vuelve a la derecha (en base.css va a la izquierda
+     para no chocar con el aside cuando está a la derecha) */
+  direction: ltr;
+}
+html[data-aside-lado="izquierda"] body.sidebar-open .cys-main {
+  width: calc(100% - var(--sidebar-offset, 290px));
+  margin-left: var(--sidebar-offset, 290px);
+  margin-right: 0;
+}
+
+/* Botón de las tres rayas: pegado al lado donde está el aside */
+html[data-aside-lado="izquierda"] .cys-subnav {
+  justify-content: flex-start;
+  gap: 1rem;
+}
+html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
+  order: -1;
+}
+
+/* Botón flotante de accesibilidad: se corre para no quedar encima
+   del aside cuando está abierto a la izquierda.
+   (Botellín se coloca solo desde botellin.js: con el aside a la
+   izquierda se queda a la derecha, no necesita regla aquí.) */
+@media (min-width: 769px) {
+  html[data-aside-lado="izquierda"] body.sidebar-open .cys-a11y-toggle {
+    left: calc(24px + var(--sidebar-offset, 290px));
+  }
+  html[data-aside-lado="izquierda"] body.sidebar-open .cys-a11y-panel {
+    left: calc(24px + var(--sidebar-offset, 290px));
+  }
+  html[data-aside-lado="izquierda"] .cys-a11y-toggle {
+    transition: left .3s ease, transform .3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .22s ease;
+  }
+  html[data-aside-lado="izquierda"] .cys-a11y-panel {
+    transition: opacity .2s ease, transform .2s ease, left .3s ease;
+  }
+}
+
+/* Móvil: el aside tapa la pantalla, no se deja hueco (igual que base.css) */
+@media (max-width: 768px) {
+  html[data-aside-lado="izquierda"] body.sidebar-open .cys-header,
+  html[data-aside-lado="izquierda"] body.sidebar-open .cys-subnav {
+    left: 0 !important;
+    right: 0 !important;
+  }
+  html[data-aside-lado="izquierda"] body.sidebar-open .cys-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* ============================================================
+   USUARIO — WRAPPER Y BOTÓN
+   ============================================================ */
+.cys-sb-user-wrap {
+  position: relative;
+  border-radius: 12px;
+}
+
+.cys-sb-user-row {
+  position: relative;
+}
+
+.cys-sb-user-info-btn {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: calc(.75rem * var(--density-scale, 1));
+  background: color-mix(in srgb, var(--azul-claro) 6%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 18%, transparent) !important;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, border-radius .22s, padding .25s ease;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: none !important;
+}
+
+.cys-sb-user-info-btn:hover,
+.cys-sb-user-info-btn:focus,
+.cys-sb-user-info-btn:active {
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 28%, transparent) !important;
+  outline: none;
+  box-shadow: none !important;
+  color: inherit;
+}
+
+/* ============================================================
+   AVATAR
+   ============================================================ */
+.cys-sb-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--fondo-card), var(--fondo-card2));
+  border: 2px solid color-mix(in srgb, var(--azul-claro) 45%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: border-color .25s;
+}
+
+.cys-sb-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  flex-shrink: 0;
+}
+
+.cys-sb-avatar__icon {
+  font-size: 1.2rem;
+  color: var(--azul-claro);
+  display: block;
+  transition: transform .3s cubic-bezier(.25,.8,.25,1);
+}
+
+.cys-sb-user-wrap:hover .cys-sb-avatar {
+  border-color: color-mix(in srgb, var(--azul-claro) 70%, transparent);
+}
+
+.cys-sb-user-wrap:hover .cys-sb-avatar__icon {
+  transform: rotate(12deg) scale(1.06);
+}
+
+/* ============================================================
+   INFO USUARIO
+   ============================================================ */
+.cys-sb-user-info { flex: 1; min-width: 0; }
+
+.cys-sb-user-name {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cys-sb-user-role {
+  font-size: .68rem;
+  color: var(--azul-claro);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-top: .1rem;
+}
+
+/* ============================================================
+   USUARIO — panel "Lista de Usuarios" pegado a Perfil
+   ============================================================ */
+.cys-sb-user-wrap--has-usuarios .cys-sb-user-info-btn {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-bottom-color: transparent !important;
+}
+
+.cys-sb-link--usuarios {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .7rem 1rem;
+  font-size: .82rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--azul-claro) 85%, transparent);
+  background: color-mix(in srgb, var(--azul-oscuro) 70%, transparent) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 13%, transparent) !important;
+  border-top: none !important;
+  border-radius: 0 0 12px 12px;
+  transition: background .18s, color .18s, padding-left .18s;
+  animation: cysUsuariosReveal .35s ease both;
+}
+
+.cys-sb-link--usuarios i {
+  font-size: .95rem;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.cys-sb-link--usuarios:hover {
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  color: var(--azul-claro);
+  padding-left: 1.25rem;
+}
+
+@keyframes cysUsuariosReveal {
+  from {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    max-height: 80px;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   NAV — SECCIÓN Y LABEL
+   ============================================================ */
+.cys-sb-section { margin-top: .25rem; }
+
+.cys-sb-label {
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--texto-muted);
+  margin-bottom: .5rem;
+}
+
+.cys-sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: calc(.2rem * var(--density-scale, 1));
+  transition: gap .25s ease;
+}
+
+/* ============================================================
+   LINKS NAV & ESTILOS FLEX CORREGIDOS
+   ============================================================ */
+.cys-sb-link {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  width: 100%;
+  padding: calc(.7rem * var(--density-scale, 1)) calc(.9rem * var(--density-scale, 1));
+  border-radius: 10px;
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--texto-muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s, padding .25s ease;
+  text-align: left;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.cys-sb-link i {
+  font-size: .95rem;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.cys-sb-link:hover,
+.cys-sb-link.active {
+  background: color-mix(in srgb, var(--azul-claro) 8%, transparent);
+  color: var(--azul-claro);
+  border-color: color-mix(in srgb, var(--azul-claro) 20%, transparent);
+}
+
+/* Contenedores flex para links padres */
+.sb-link-parent-flex {
+  display: flex;
+  align-items: center;
+  padding: 0 !important;
+}
+
+/* Botones chevron para submenús */
+.sb-submenu-toggle {
+  background: none !important;
+  border: none !important;
+  color: inherit !important;
+  padding: calc(.7rem * var(--density-scale, 1)) .9rem !important;
+  cursor: pointer !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Links flex-grow corregidos (gap con unidad correcta) */
+.sb-link-flex-grow {
+  display: flex !important;
+  align-items: center !important;
+  gap: .65rem !important;
+  flex-grow: 1 !important;
+  text-decoration: none !important;
+  color: inherit !important;
+  padding: calc(.7rem * var(--density-scale, 1)) calc(.9rem * var(--density-scale, 1)) !important;
+}
+
+.sb-link-flex-grow > span {
+  flex-grow: 1;
+}
+
+/* ============================================================
+   SUBMENÚ (Sin sombras pesadas)
+   ============================================================ */
+.cys-sb-link--parent { cursor: pointer; user-select: none; }
+
+.cys-chevron {
+  font-size: .7rem;
+  transition: transform .25s ease;
+  flex-shrink: 0;
+}
+
+.cys-sb-link.abierto .cys-chevron,
+.sb-submenu-toggle.abierto .cys-chevron {
+  transform: rotate(180deg);
+}
+
+.cys-sb-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  max-height: 0;
+  overflow: hidden;
+  padding-left: 1.4rem;
+  padding-right: .5rem;   /* deja espacio para el desplazamiento del hover */
+  margin-top: .1rem;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: max-height .45s cubic-bezier(.4,0,.2,1), opacity .35s ease .05s, transform .3s ease;
+  pointer-events: none;
+  position: relative;
+  box-shadow: none !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.cys-sb-submenu::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--azul-borde);
+  opacity: .3;
+}
+
+.cys-sb-submenu.abierto,
+.cys-sb-inventario-wrap:hover .cys-sb-submenu {
+  max-height: 400px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.cys-sb-sublink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: calc(.55rem * var(--density-scale, 1)) calc(.85rem * var(--density-scale, 1));
+  border-radius: 8px;
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--texto-muted);
+  text-decoration: none;
+  transition: background .2s, color .2s, transform .15s, padding .25s ease;
+  border: 1px solid transparent;
+  box-shadow: none !important;
+}
+
+/* Corrección de tamaño y ancho para los íconos de los submenús (incluyendo caja) */
+.cys-sb-sublink i {
+  font-size: .85rem;
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.cys-sb-sublink:hover {
+  background: color-mix(in srgb, var(--azul-claro) 8%, transparent);
+  color: var(--azul-claro);
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent);
+  transform: translateX(3px);
+}
+
+/* Sublink de la página actual: sin caja (para no confundirse con el padre),
+   solo texto resaltado y una marca sobre la línea guía del submenú */
+.cys-sb-sublink.active,
+.cys-sb-sublink.active:hover {
+  background: color-mix(in srgb, var(--azul-claro) 5%, transparent);
+  color: var(--azul-claro);
+  border-color: transparent;
+  font-weight: 600;
+  transform: none;
+}
+
+.cys-sb-sublink.active::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--azul-claro);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--azul-claro) 55%, transparent);
+}
+
+/* Padre cuando la página actual es uno de sus hijos: solo cambia el color,
+   sin caja ni borde (la caja queda para cuando estás en la página del propio padre) */
+.cys-sb-link.activo-hijo {
+  color: var(--azul-claro);
+}
+
+/* ============================================================
+   ESTADÍSTICAS
+   ============================================================ */
+.cys-sb-stats {
+  display: flex;
+  flex-direction: column;
+  gap: calc(.55rem * var(--density-scale, 1));
+  transition: gap .25s ease;
+}
+
+.cys-sb-stat {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  padding: calc(.85rem * var(--density-scale, 1)) calc(1rem * var(--density-scale, 1));
+  background: var(--fondo-card);
+  border: 1px solid var(--azul-borde);
+  border-radius: 10px;
+  transition: border-color .2s, box-shadow .2s, padding .25s ease;
+}
+
+.cys-sb-stat:hover {
+  border-color: color-mix(in srgb, var(--azul-claro) 40%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--azul-claro) 10%, transparent);
+}
+
+.cys-sb-stat__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Puntos de estado: colores categóricos, fijos a propósito */
+.cys-sb-stat__dot--verde    { background: #2ecc71; box-shadow: 0 0 7px rgba(46,204,113,.55); }
+.cys-sb-stat__dot--rojo     { background: #e87070; box-shadow: 0 0 7px rgba(232,112,112,.55); }
+.cys-sb-stat__dot--amarillo { background: #f1c40f; box-shadow: 0 0 7px rgba(241,196,15,.55); }
+
+.cys-sb-stat__body { flex: 1; min-width: 0; }
+
+.cys-sb-stat__label {
+  font-size: .62rem;
+  color: var(--texto-muted);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  line-height: 1;
+}
+
+.cys-sb-stat__val {
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--texto);
+  line-height: 1.05;
+}
+
+.cys-sb-stat__sub {
+  font-size: .65rem;
+  color: var(--texto-muted);
+  margin-top: .1rem;
+}
+
+/* ============================================================
+   DIVIDER Y FOOTER
+   ============================================================ */
+.cys-sb-divider {
+  height: 1px;
+  background: var(--azul-borde);
+  border: none;
+  margin: 0;
+}
+
+.cys-sb-footer {
+  text-align: center;
+  font-size: .6rem;
+  color: var(--texto-muted);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding-top: .25rem;
+}
+
+/* ============================================================
+   BOTÓN CERRAR (EQUIS)
+   ============================================================ */
+.cys-sb-close {
+  background: transparent;
+  border: none;
+  color: var(--texto-muted, rgba(255, 255, 255, 0.6));
+  padding: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.cys-sb-close:hover {
+  background-color: rgba(232, 112, 112, 0.15) !important;
+  color: #e87070 !important;
+}
+
+.cys-sb-close:active {
+  background-color: rgba(232, 112, 112, 0.3) !important;
+  transform: scale(0.95);
+}
+
+/* ============================================================
+   RESUMEN — VISIBILIDAD
+   ============================================================ */
+#cys-sb-resumen-wrap {
+  transition: opacity .35s ease, visibility .35s ease;
+  opacity: 1;
+  visibility: visible;
+}
+#cys-sb-resumen-wrap.cys-sb-resumen-oculto {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ============================================================
+   HEADER — ACCIONES
+   ============================================================ */
+.cys-sb-header-actions {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.cys-sb-mini-toggle {
+  background: transparent;
+  border: none;
+  color: var(--texto-muted, rgba(255, 255, 255, 0.6));
+  padding: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.cys-sb-mini-toggle:hover {
+  background-color: color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
+  color: var(--azul-claro) !important;
+}
+
+.cys-sb-mini-toggle:active {
+  transform: scale(0.95);
+}
+
+/* ============================================================
+   MODO MINI — SOLO ÍCONOS (Prioridad absoluta con .cys-sb-mini)
+   Funciona igual con el aside a la izquierda o a la derecha.
+   ============================================================ */
+div.offcanvas.cys-sb-mini {
+  width: 84px !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-brand {
+  justify-content: center !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-brand > div {
+  display: none !important;
+}
+
+/* Header en modo compacto: en 84px no caben logo + « + × en una fila.
+   El logo ocupa la primera fila y los dos botones van juntos debajo.
+   (Los botones son hijos directos de .cys-sb-header, sin contenedor.) */
+.offcanvas.cys-sb-mini .cys-sb-header {
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: .4rem .15rem !important;
+  padding-left: .25rem !important;
+  padding-right: .25rem !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-header .cys-sb-brand {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-header .cys-sb-mini-toggle,
+.offcanvas.cys-sb-mini .cys-sb-header .cys-sb-close {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: .35rem !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-label,
+.offcanvas.cys-sb-mini .cys-sb-user-info,
+.offcanvas.cys-sb-mini .cys-sb-link span,
+.offcanvas.cys-sb-mini .sb-link-flex-grow span,
+.offcanvas.cys-sb-mini .sb-submenu-toggle,
+.offcanvas.cys-sb-mini #cys-sb-resumen-wrap,
+.offcanvas.cys-sb-mini .cys-sb-footer,
+.offcanvas.cys-sb-mini .cys-sb-link--usuarios span {
+  display: none !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-link,
+.offcanvas.cys-sb-mini .cys-sb-user-info-btn,
+.offcanvas.cys-sb-mini .cys-sb-link--usuarios {
+  justify-content: center !important;
+  gap: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.offcanvas.cys-sb-mini .sb-link-flex-grow {
+  justify-content: center !important;
+  padding: calc(.7rem * var(--density-scale, 1)) 0 !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-link i,
+.offcanvas.cys-sb-mini .sb-link-flex-grow i,
+.offcanvas.cys-sb-mini .cys-sb-link--usuarios i {
+  width: auto !important;
+  font-size: 1.05rem !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-user-row {
+  display: flex !important;
+  justify-content: center !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-user-info-btn {
+  width: auto !important;
+  padding: calc(.6rem * var(--density-scale, 1)) !important;
+}
+
+.offcanvas.cys-sb-mini .cys-sb-link--usuarios {
+  padding-top: calc(.6rem * var(--density-scale, 1)) !important;
+  padding-bottom: calc(.6rem * var(--density-scale, 1)) !important;
+}
+
+/* ============================================================
+   INVENTARIO / DESPLEGABLES — MODO NORMAL
+   (abre con hover o con .abierto; la URL activa deja el grupo abierto)
+   ============================================================ */
+.cys-sb-inventario-wrap {
+  position: relative;
+}
+
+.cys-sb-inventario-wrap:hover .cys-chevron {
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   INVENTARIO / DESPLEGABLES — MODO MINI (flyout hacia el lado libre)
+   - Aside a la derecha  → el flyout sale hacia la izquierda.
+   - Aside a la izquierda → el flyout sale hacia la derecha.
+   - El flyout SOLO aparece con hover. Que un grupo esté ".abierto"
+     (por la URL actual) no lo muestra en modo compacto.
+   - Animación: fade + deslizamiento con visibility, sin max-height.
+   - Un "puente" invisible cubre el hueco entre el ícono y el flyout
+     para que no se cierre al mover el mouse.
+   ============================================================ */
+
+/* Regla original: NO se toca el scroll vertical del aside.
+   El flyout es "position: fixed" y lo coloca aside.js, así que el
+   overflow del aside no lo recorta. */
+.offcanvas.cys-sb-mini,
+.offcanvas.cys-sb-mini .cys-sb-body {
+  overflow-x: visible !important;
+}
+
+/* En modo compacto no se ven los hijos: el padre sí lleva indicador */
+.offcanvas.cys-sb-mini .cys-sb-link.activo-hijo {
+  background: color-mix(in srgb, var(--azul-claro) 8%, transparent);
+  border-color: color-mix(in srgb, var(--azul-claro) 20%, transparent);
+}
+
+/* Marca del sublink activo dentro del flyout */
+.offcanvas.cys-sb-mini .cys-sb-sublink.active::before {
+  left: 3px;
+}
+
+/* Dirección de entrada del flyout (derecha: viene de la derecha; izquierda: de la izquierda) */
+.offcanvas.cys-sb-mini { --fly-shift: 8px; }
+html[data-aside-lado="izquierda"] .offcanvas.cys-sb-mini { --fly-shift: -8px; }
+
+/* Estado cerrado */
+.offcanvas.cys-sb-mini .cys-sb-submenu {
+  position: fixed !important;
+  left: var(--fly-left, 0px) !important;
+  top: var(--fly-top, 0px) !important;
+  right: auto !important;
+  width: max-content !important;
+  min-width: 190px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  padding: 0 .35rem .4rem !important;
+  z-index: 1060 !important;
+  background: color-mix(in srgb, var(--azul-oscuro) 94%, transparent) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 18%, transparent) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateX(var(--fly-shift, 8px)) !important;
+  pointer-events: none !important;
+  transition: opacity .1s ease, transform .1s ease, visibility 0s linear .1s !important;
+}
+
+/* Título del flyout (lo pone aside.js en data-titulo) */
+.offcanvas.cys-sb-mini .cys-sb-submenu::before {
+  content: attr(data-titulo);
+  display: block !important;
+  position: static;
+  width: auto;
+  background: transparent;
+  opacity: 1;
+  padding: .55rem .85rem .35rem;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--azul-claro);
+}
+
+/* Estado abierto: solo hover */
+.offcanvas.cys-sb-mini .cys-sb-inventario-wrap:hover > .cys-sb-submenu {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateX(0) !important;
+  pointer-events: auto !important;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s !important;
+}
+
+/* Puente invisible entre el flyout y el ícono, para que el hover no se corte
+   al cruzar el hueco (el flyout es hijo del wrap, así que cuenta como hover).
+   Aside a la derecha → el puente va en el borde derecho del flyout.
+   Aside a la izquierda → el puente va en el borde izquierdo del flyout. */
+.offcanvas.cys-sb-mini .cys-sb-submenu::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  right: auto;
+  width: 14px;
+}
+html[data-aside-lado="izquierda"] .offcanvas.cys-sb-mini .cys-sb-submenu::after {
+  left: auto;
+  right: 100%;
+}
+
+/* ============================================================
+   TOOLTIPS — colores personalizados (Ayuda / Configuración / Cerrar Sesión)
+   El fondo sigue el tema; el color del texto/borde es categórico
+   (cian = ayuda, amarillo = config, rojo = salir) y queda fijo.
+   ============================================================ */
+.tooltip.cys-tip-ayuda .tooltip-inner {
+  background: color-mix(in srgb, var(--azul-oscuro) 94%, transparent);
+  color: #4dd0e1;
+  border: 1px solid rgba(77,208,225,.4);
+  box-shadow: 0 0 12px rgba(77,208,225,.35);
+}
+.tooltip.cys-tip-ayuda .tooltip-arrow::before {
+  border-right-color: color-mix(in srgb, var(--azul-oscuro) 94%, transparent) !important;
+}
+
+.tooltip.cys-tip-config .tooltip-inner {
+  background: color-mix(in srgb, var(--azul-oscuro) 94%, transparent);
+  color: #f1c40f;
+  border: 1px solid rgba(241,196,15,.4);
+  box-shadow: 0 0 12px rgba(241,196,15,.35);
+}
+.tooltip.cys-tip-config .tooltip-arrow::before {
+  border-right-color: color-mix(in srgb, var(--azul-oscuro) 94%, transparent) !important;
+}
+
+.tooltip.cys-tip-logout .tooltip-inner {
+  background: color-mix(in srgb, var(--azul-oscuro) 94%, transparent);
+  color: #ff8a8a;
+  border: 1px solid rgba(232,112,112,.4);
+  box-shadow: 0 0 12px rgba(232,112,112,.35);
+}
+.tooltip.cys-tip-logout .tooltip-arrow::before {
+  border-right-color: color-mix(in srgb, var(--azul-oscuro) 94%, transparent) !important;
+}
+
+/* Aside a la derecha: el tooltip sale a la izquierda y la flecha usa border-left */
+.tooltip.cys-tip-ayuda[data-popper-placement^="left"] .tooltip-arrow::before,
+.tooltip.cys-tip-config[data-popper-placement^="left"] .tooltip-arrow::before,
+.tooltip.cys-tip-logout[data-popper-placement^="left"] .tooltip-arrow::before {
+  border-left-color: color-mix(in srgb, var(--azul-oscuro) 94%, transparent) !important;
+}
+
+/* Aside a la izquierda: el tooltip sale a la derecha y la flecha usa border-right */
+.tooltip.cys-tip-ayuda[data-popper-placement^="right"] .tooltip-arrow::before,
+.tooltip.cys-tip-config[data-popper-placement^="right"] .tooltip-arrow::before,
+.tooltip.cys-tip-logout[data-popper-placement^="right"] .tooltip-arrow::before {
+  border-right-color: color-mix(in srgb, var(--azul-oscuro) 94%, transparent) !important;
+}
+
+/* ============================================================
+   OVERLAY DE CIERRE DE SESIÓN
+   ============================================================ */
+.cys-logout-overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--azul-oscuro) 88%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.cys-logout-overlay.activo {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cys-logout-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.cys-logout-spinner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid rgba(232,112,112,.25);
+  border-top-color: #e87070;
+  animation: cysSpin .7s linear infinite;
+}
+@keyframes cysSpin { to { transform: rotate(360deg); } }
+.cys-logout-text {
+  color: #ff8a8a;
+  font-size: .9rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+}
+
+/* ============================================================
+   SCROLL DEL ASIDE (texto agrandado / pantallas bajas)
+   ============================================================ */
+#sidebarRight:not(.cys-sb-mini) {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+#sidebarRight:not(.cys-sb-mini) .cys-sb-header {
+  flex: 0 0 auto !important;
+}
+
+#sidebarRight:not(.cys-sb-mini) .cys-sb-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding-bottom: 1.5rem;
+}
+
+#sidebarRight:not(.cys-sb-mini) .cys-sb-section,
+#sidebarRight:not(.cys-sb-mini) .cys-sb-nav,
+#sidebarRight:not(.cys-sb-mini) .cys-sb-inventario-wrap,
+#sidebarRight:not(.cys-sb-mini) .cys-sb-link,
+#sidebarRight:not(.cys-sb-mini) .cys-sb-stat {
+  flex-shrink: 0;
+}
+
+#sidebarRight .cys-sb-body::-webkit-scrollbar { width: 6px; }
+#sidebarRight .cys-sb-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--azul-claro) 30%, transparent);
+  border-radius: 6px;
+}
+
+/* Submenú abierto: altura en rem para que crezca con el tamaño del texto */
+.cys-sb-submenu.abierto,
+.cys-sb-inventario-wrap:hover .cys-sb-submenu {
+  max-height: 60rem;
+}
+
+/* En modo compacto el flyout ya no tiene límite */
+.offcanvas.cys-sb-mini .cys-sb-submenu {
+  max-height: none !important;
+}

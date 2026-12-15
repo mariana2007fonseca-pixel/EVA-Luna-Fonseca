@@ -1,0 +1,31 @@
+.cys-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  font-size: .85rem;
+}
+
+/* Enlaces: gris suave del tema (en Oscuro es el mismo #8899aa de antes) */
+.cys-breadcrumb__link {
+  color: var(--gris-claro, #8899aa);
+  text-decoration: none;
+  transition: color .15s ease;
+}
+
+/* Hover: color de acento del tema (celeste, rojo, dorado o cian según el tema) */
+.cys-breadcrumb__link:hover {
+  color: var(--azul-claro, #4DA8DA);
+}
+
+/* Separador: el color de texto del tema, muy tenue, para que se vea en fondos claros y oscuros */
+.cys-breadcrumb__sep {
+  color: color-mix(in srgb, var(--texto, #c8d6e5) 30%, transparent);
+  font-size: .7rem;
+}
+
+/* Página actual: el color de texto principal del tema */
+.cys-breadcrumb__current {
+  color: var(--texto, #c8d6e5);
+  font-weight: 600;
+}

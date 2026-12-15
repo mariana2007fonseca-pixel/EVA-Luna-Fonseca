@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Copia de Seguridad — CYS Ltda{% endblock %}
+{% block page_title %}Copia de Seguridad{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+<link rel="stylesheet" href="{% static 'css/respaldos/respaldos.css' %}?v=20261210a">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-md-4 py-3 respaldos-container">
+
+  <!-- ====== TARJETAS KPI ====== -->
+  <div class="resp-kpi-grid">
+    <!-- Total Respaldos -->
+    <div class="resp-kpi-card" title="Total de copias de seguridad registradas">
+      <div class="resp-kpi-icon resp-kpi-icon--gold">
+        <i class="bi bi-database-fill-check"></i>
+      </div>
+      <div class="resp-kpi-body">
+        <div class="resp-kpi-val">{{ total_respaldos }}</div>
+        <p class="resp-kpi-title">Copias de seguridad</p>
+        <div class="resp-kpi-sub">{{ disponibles_count }} disponible{{ disponibles_count|pluralize:"s" }}{% if faltantes_count %} · {{ faltantes_count }} faltante{{ faltantes_count|pluralize:"s" }}{% endif %}</div>
+      </div>
+    </div>
+
+    <!-- Último Respaldo -->
+    <div class="resp-kpi-card" title="Fecha del respaldo más reciente">
+      <div class="resp-kpi-icon resp-kpi-icon--green">
+        <i class="bi bi-clock-history"></i>
+      </div>
+      <div class="resp-kpi-body">
+        <div class="resp-kpi-val resp-kpi-val--sm">
+          {% if ultimo_respaldo %}{{ ultimo_respaldo.fecha|date:"d/m/Y H:i" }}{% else %}Sin respaldos{% endif %}
+        </div>
+        <p class="resp-kpi-title">Último respaldo</p>
+        <div class="resp-kpi-sub">{% if ultimo_respaldo %}{{ ultimo_respaldo.tamano_legible }} guardados{% else %}Genera tu primera copia{% endif %}</div>
+      </div>
+    </div>
+
+    <!-- Espacio Total -->
+    <div class="resp-kpi-card" title="Espacio acumulado de los respaldos">
+      <div class="resp-kpi-icon resp-kpi-icon--blue">
+        <i class="bi bi-hdd-fill"></i>
+      </div>
+      <div class="resp-kpi-body">
+        <div class="resp-kpi-val resp-kpi-val--sm">{{ total_espacio_legible }}</div>
+        <p class="resp-kpi-title">Espacio en disco</p>
+        <div class="resp-kpi-sub">Almacenado en /backups</div>
+      </div>
+    </div>
+
+    <!-- Base de Datos Activa -->
+    <div class="resp-kpi-card" title="Base de datos de producción conectada">
+      <div class="resp-kpi-icon resp-kpi-icon--purple">
+        <i class="bi bi-server"></i>
+      </div>
+      <div class="resp-kpi-body">
+        <div class="resp-kpi-val resp-kpi-val--sm">{{ db_name }}</div>
+        <p class="resp-kpi-title">Base de datos</p>
+        <div class="resp-kpi-sub">{{ db_host }}:{{ db_port }} · {% if mysqldump_disponible %}MySQL listo{% else %}Sin mysqldump{% endif %}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== BUSCADOR Y FILTROS DESPLEGABLES (estilo Compras / Productos) ====== -->
+  <div class="resp-bp-card mb-4" id="resp-bp-container">
+    <div class="input-group position-relative">
+      <input type="text" id="respSearchInput" class="form-control resp-bp-input" autocomplete="off"
+             placeholder="Buscar copia de seguridad por nombre, descripción o fecha…">
+
+      <button class="btn resp-bp-btn-outline resp-bp-btn-filtro" type="button" id="resp-btn-filtro"
+              data-bs-toggle="collapse" data-bs-target="#resp-filtros"
+              aria-expanded="false" aria-controls="resp-filtros"
+              title="Filtrar copias de seguridad">
+        <i class="bi bi-funnel"></i>
+        <i class="bi bi-chevron-down resp-bp-filtro-chevron ms-1"></i>
+      </button>
+
+      <button class="btn resp-bp-btn-primary" type="button" id="resp-btn-buscar" title="Buscar copias de seguridad">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+
+    <div class="collapse" id="resp-filtros">
+      <div class="resp-bp-filtros-panel">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label resp-bp-label" for="respFiltroDesde">Desde</label>
+            <input type="date" id="respFiltroDesde" class="form-control resp-bp-field" title="Copias creadas desde esta fecha">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label resp-bp-label" for="respFiltroHasta">Hasta</label>
+            <input type="date" id="respFiltroHasta" class="form-control resp-bp-field" title="Copias creadas hasta esta fecha">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label resp-bp-label" for="respFiltroEstado">Estado en disco</label>
+            <select id="respFiltroEstado" class="form-select resp-bp-field">
+              <option value="todos">Todos los estados</option>
+              <option value="disponible">Disponible</option>
+              <option value="faltante">No en disco</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="button" id="respBtnLimpiar" class="btn resp-bp-btn-outline w-100" title="Quitar todos los filtros">
+              <i class="bi bi-x-circle me-1"></i> Limpiar
+            </button>
+          </div>
+        </div>
+        <p class="resp-bp-label small mb-0 mt-2">
+          <i class="bi bi-info-circle me-1"></i>
+          Estos filtros se aplican a la tabla de copias de seguridad registradas.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PANEL PRINCIPAL ====== -->
+  <div class="resp-main-card">
+    <!-- Cabecera de Tabla + Botones -->
+    <div class="resp-toolbar">
+      <div class="d-flex align-items-center gap-3">
+        <div class="resp-header-icon">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+          <h5 class="mb-0 fw-bold resp-header-title">Historial de Copias de Seguridad</h5>
+          <small class="text-muted">Respaldos SQL disponibles para descarga y restauración</small>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <!-- Botón Subir Archivo -->
+        <button type="button" class="resp-btn-subir" data-bs-toggle="modal" data-bs-target="#modalSubirRespaldo" title="Subir un archivo .sql externo como respaldo">
+          <i class="bi bi-upload"></i>
+          <span>Subir .sql</span>
+        </button>
+
+        <!-- Botón Crear Respaldo (mismo diseño pill que Nueva compra) -->
+        <button type="button" class="resp-btn-crear" data-bs-toggle="modal" data-bs-target="#modalCrearRespaldo" title="Generar una nueva copia de seguridad inmediata de la base de datos">
+          <i class="bi bi-plus-circle"></i>
+          <span>Nueva copia</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenido de Tabla / Estado Vacío -->
+    <div class="table-responsive resp-table-wrap">
+      {% if respaldos %}
+      <table class="resp-table table align-middle mb-0 w-100" id="tablaRespaldos">
+        <thead>
+          <tr>
+            <th class="text-center" style="width: 54px;">#</th>
+            <th>Copia de seguridad</th>
+            <th>Fecha de creación</th>
+            <th class="text-center">Tamaño</th>
+            <th class="text-center">Estado</th>
+            <th class="text-center" style="width: 110px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in respaldos %}
+          <tr class="resp-row" id="resp-row-{{ r.pk }}"
+              data-fecha="{{ r.fecha|date:'Y-m-d' }}"
+              data-estado="{% if r.existe_en_disco %}disponible{% else %}faltante{% endif %}">
+            <td class="text-center text-muted fw-semibold">{{ forloop.counter }}</td>
+
+            <td>
+              <div class="resp-file-cell">
+                <div class="resp-file-icon">
+                  <i class="bi bi-filetype-sql"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="resp-file-title">{{ r.nombre }}</div>
+                  <div class="resp-file-desc">
+                    {% if r.descripcion %}
+                      {{ r.descripcion }}
+                    {% else %}
+                      <span class="text-muted fst-italic">Sin descripción</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <td data-order="{{ r.fecha|date:'Y-m-d H:i:s' }}">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-calendar3 text-muted"></i>
+                <span>{{ r.fecha|date:"d/m/Y H:i" }}</span>
+              </div>
+            </td>
+
+            <td class="text-center" data-order="{{ r.tamaño_mb }}">
+              <span class="resp-badge-size">{{ r.tamano_legible }}</span>
+            </td>
+
+            <td class="text-center">
+              {% if r.existe_en_disco %}
+                <span class="resp-badge-ok" title="El archivo .sql existe en la carpeta /backups">
+                  <i class="bi bi-check-circle"></i> Disponible
+                </span>
+              {% else %}
+                <span class="resp-badge-missing" title="El archivo físico fue movido o borrado del disco">
+                  <i class="bi bi-pause-circle"></i> No en disco
+                </span>
+              {% endif %}
+            </td>
+
+            <td class="text-center">
+              <div class="dd-wrap">
+                <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false"
+                        aria-label="Acciones de {{ r.nombre }}" title="Acciones">
+                  <i class="bi bi-three-dots"></i>
+                </button>
+                <div class="dd-menu" role="menu">
+                  {% if r.existe_en_disco %}
+                  <a href="{% url 'respaldo_descargar' r.pk %}" class="dd-item">
+                    <i class="bi bi-download"></i> Descargar (.sql)
+                  </a>
+                  {% else %}
+                  <span class="dd-item is-disabled" title="Archivo no disponible en disco">
+                    <i class="bi bi-download"></i> No disponible
+                  </span>
+                  {% endif %}
+
+                  <div class="dd-sep"></div>
+
+                  <button type="button"
+                          class="dd-item btn-resp-editar"
+                          data-id="{{ r.pk }}"
+                          data-nombre="{{ r.nombre }}"
+                          data-desc="{{ r.descripcion|default:'' }}"
+                          data-url="{% url 'respaldo_editar' r.pk %}">
+                    <i class="bi bi-pencil"></i> Editar
+                  </button>
+
+                  <div class="dd-sep"></div>
+
+                  {% if r.existe_en_disco %}
+                  <button type="button"
+                          class="dd-item btn-resp-restaurar"
+                          data-id="{{ r.pk }}"
+                          data-nombre="{{ r.nombre }}"
+                          data-fecha="{{ r.fecha|date:'d/m/Y H:i' }}"
+                          data-tamano="{{ r.tamano_legible }}"
+                          data-url="{% url 'respaldo_restaurar' r.pk %}">
+                    <i class="bi bi-arrow-counterclockwise"></i> Restaurar
+                  </button>
+                  {% else %}
+                  <span class="dd-item is-disabled" title="Archivo no disponible para restaurar">
+                    <i class="bi bi-arrow-counterclockwise"></i> Restaurar
+                  </span>
+                  {% endif %}
+
+                  <div class="dd-sep"></div>
+
+                  <button type="button"
+                          class="dd-item danger btn-resp-eliminar"
+                          data-id="{{ r.pk }}"
+                          data-nombre="{{ r.nombre }}"
+                          data-url="{% url 'respaldo_eliminar' r.pk %}">
+                    <i class="bi bi-trash"></i> Eliminar
+                  </button>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <!-- Estado Vacío -->
+      <div class="resp-empty-state">
+        <div class="resp-empty-icon">
+          <i class="bi bi-database-slash"></i>
+        </div>
+        <h4 class="resp-empty-title">Aún no hay copias de seguridad</h4>
+        <p class="resp-empty-text">
+          Genera tu primer respaldo de la base de datos MySQL para proteger la información de ventas, compras, productos e inventario.
+        </p>
+        <button type="button" class="resp-btn-crear" data-bs-toggle="modal" data-bs-target="#modalCrearRespaldo">
+          <i class="bi bi-plus-circle"></i> Nueva copia
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- ====== MODAL 1: CREAR COPIA DE SEGURIDAD ====== -->
+<div class="modal fade resp-modal" id="modalCrearRespaldo" tabindex="-1" aria-labelledby="modalCrearRespaldoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="{% url 'respaldo_crear' %}" id="formCrearRespaldo" hx-boost="false">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalCrearRespaldoLabel">
+            <i class="bi bi-plus-circle"></i>
+            Nueva Copia de Seguridad
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small mb-3">
+            Se generará un volcado SQL completo de la base de datos <strong>{{ db_name }}</strong>, incluyendo esquemas, tablas y datos actuales.
+          </p>
+
+          <div class="mb-3">
+            <label for="crearRespaldoNombre" class="resp-form-label">Nombre personalizado (opcional)</label>
+            <input type="text" class="form-control resp-form-control" id="crearRespaldoNombre" name="nombre" maxlength="80" placeholder="Ej: respaldo_fin_de_mes">
+            <div id="respCrearError" class="small text-danger mt-1 d-none" role="alert"></div>
+            <small class="text-muted">Si ingresas un nombre, los primeros 3 caracteres deben ser solo letras (sin números ni puntos al inicio). Si lo dejas vacío, se usará la fecha y hora automática.</small>
+          </div>
+
+          <div class="mb-2">
+            <label for="crearRespaldoDesc" class="resp-form-label">Descripción o notas (opcional)</label>
+            <textarea class="form-control resp-form-control" id="crearRespaldoDesc" name="descripcion" rows="3" maxlength="500" placeholder="Ej: Respaldo previo a cierre de inventario y balance contable"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="resp-btn-crear" id="btnSubmitCrear">
+            <i class="bi bi-plus-circle"></i> Generar respaldo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MODAL 2: EDITAR RESPALDO ====== -->
+<div class="modal fade resp-modal" id="modalEditarRespaldo" tabindex="-1" aria-labelledby="modalEditarRespaldoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="" id="formEditarRespaldo" hx-boost="false">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalEditarRespaldoLabel">
+            <i class="bi bi-pencil"></i>
+            Editar Copia de Seguridad
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="editRespaldoNombre" class="resp-form-label">Nombre del archivo</label>
+            <input type="text" class="form-control resp-form-control font-monospace" id="editRespaldoNombre" name="nombre" maxlength="85" required>
+            <div id="respEditarError" class="small text-danger mt-1 d-none" role="alert"></div>
+            <small class="text-muted">Los primeros 3 caracteres deben ser solo letras (sin números, puntos ni símbolos al inicio).</small>
+          </div>
+
+          <div class="mb-2">
+            <label for="editRespaldoDesc" class="resp-form-label">Descripción o notas</label>
+            <textarea class="form-control resp-form-control" id="editRespaldoDesc" name="descripcion" rows="3" maxlength="500" placeholder="Añade notas sobre este respaldo..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="resp-btn-crear" id="btnSubmitEditar">
+            <i class="bi bi-check2-circle"></i> Guardar cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MODAL 3: RESTAURAR RESPALDO ====== -->
+<div class="modal fade resp-modal" id="modalRestaurarRespaldo" tabindex="-1" aria-labelledby="modalRestaurarRespaldoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="" id="formRestaurarRespaldo" hx-boost="false">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title text-danger" id="modalRestaurarRespaldoLabel">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            Restaurar Base de Datos
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="resp-danger-box">
+            <div class="resp-danger-box__title">
+              <i class="bi bi-shield-exclamation"></i> ¡Advertencia de seguridad!
+            </div>
+            <p class="resp-danger-box__text">
+              Esta operación <strong>reemplazará toda la información actual</strong> de la base de datos <strong>{{ db_name }}</strong> con los datos de este archivo. Los cambios posteriores a esta copia se sobrescribirán.
+            </p>
+          </div>
+
+          <div class="resp-preview-box mb-3">
+            <div class="small text-muted mb-1">Archivo seleccionado:</div>
+            <div class="fw-bold font-monospace resp-accent-text fs-6" id="restoreRespaldoNombre">archivo.sql</div>
+            <div class="small text-muted mt-1" id="restoreRespaldoMeta">01/01/2026 00:00 · 0 MB</div>
+          </div>
+
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="chkCrearPrevio" name="crear_previo" value="1" checked>
+            <label class="form-check-label small" for="chkCrearPrevio">
+              <strong>Crear respaldo automático previo</strong> del estado actual antes de restaurar (recomendado).
+            </label>
+          </div>
+
+          <div class="form-check mt-2">
+            <input class="form-check-input" type="checkbox" id="chkConfirmRestore" required>
+            <label class="form-check-label small fw-bold" for="chkConfirmRestore">
+              Confirmo que deseo restaurar la base de datos a este punto.
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold" id="btnSubmitRestore" disabled>
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Sí, restaurar ahora
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MODAL 4: ELIMINAR RESPALDO ====== -->
+<div class="modal fade resp-modal" id="modalEliminarRespaldo" tabindex="-1" aria-labelledby="modalEliminarRespaldoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="" id="formEliminarRespaldo" hx-boost="false">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title text-danger" id="modalEliminarRespaldoLabel">
+            <i class="bi bi-trash"></i>
+            Eliminar Copia de Seguridad
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">¿Estás seguro de que deseas eliminar permanentemente esta copia de seguridad?</p>
+          <div class="resp-preview-box font-monospace small mb-2" id="deleteRespaldoNombre">
+            backup.sql
+          </div>
+          <p class="small text-muted mb-0">Esta acción eliminará tanto el registro del sistema como el archivo físico del disco.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold" id="btnSubmitEliminar">
+            <i class="bi bi-trash me-1"></i> Eliminar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MODAL 5: SUBIR RESPALDO EXTERNO ====== -->
+<div class="modal fade resp-modal" id="modalSubirRespaldo" tabindex="-1" aria-labelledby="modalSubirRespaldoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="{% url 'respaldo_subir' %}" enctype="multipart/form-data" id="formSubirRespaldo" hx-boost="false">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalSubirRespaldoLabel">
+            <i class="bi bi-upload"></i>
+            Subir Copia de Seguridad (.sql)
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small mb-3">
+            Arrastra o selecciona un archivo de volcado MySQL <code>.sql</code> para registrarlo en el historial de copias de seguridad.
+          </p>
+
+          <div class="mb-3">
+            <label for="subirArchivoSql" class="resp-form-label">Archivo .sql</label>
+            <label class="resp-dropzone" id="respDropzone" for="subirArchivoSql">
+              <i class="bi bi-cloud-arrow-up resp-dropzone__icon"></i>
+              <span class="resp-dropzone__title" id="respDropzoneTitle">Haz clic o arrastra tu archivo .sql aquí</span>
+              <span class="resp-dropzone__sub" id="respDropzoneSub">Solo archivos .sql · Máximo 500 MB</span>
+              <input type="file" class="d-none" id="subirArchivoSql" name="archivo_sql" accept=".sql" required>
+            </label>
+            <div id="respSubirError" class="small text-danger mt-1 d-none" role="alert"></div>
+            <small class="text-muted">El archivo debe iniciar con 3 letras en su nombre y contener datos SQL válidos (no vacío).</small>
+          </div>
+
+          <div class="mb-2">
+            <label for="subirArchivoDesc" class="resp-form-label">Descripción o notas (opcional)</label>
+            <textarea class="form-control resp-form-control" id="subirArchivoDesc" name="descripcion" rows="2" maxlength="500" placeholder="Ej: Respaldo externo importado"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="resp-btn-crear" id="btnSubmitSubir">
+            <i class="bi bi-upload"></i> Subir y registrar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'js/datatables.js' %}"></script>
+<script src="{% static 'js/respaldos/respaldos.js' %}?v=20261210b"></script>
+{% endblock %}

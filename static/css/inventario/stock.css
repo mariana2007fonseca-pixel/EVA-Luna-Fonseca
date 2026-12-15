@@ -1,0 +1,773 @@
+/* ══════════════════════════════════════════
+   STOCK POR LOTE — estilos extraídos del inline
+   ══════════════════════════════════════════ */
+/* ── Tarjeta, barra de búsqueda/filtros plegables y Exportar (igual a Ventas) ── */
+.st-card {
+  --st-surface: var(--fondo-card, #0a2240);
+  --st-surface-soft: color-mix(in srgb, var(--fondo-card2, #0d2a4d) 78%, var(--fondo, #011936));
+  --st-field: color-mix(in srgb, var(--fondo, #011936) 72%, var(--fondo-card, #0a2240));
+  --st-border: var(--azul-borde, rgba(77, 168, 218, 0.22));
+  --st-divider: color-mix(in srgb, var(--azul-claro, #4da8da) 14%, transparent);
+  --st-text: var(--texto, #e8edf2);
+  --st-muted: color-mix(in srgb, var(--texto, #e8edf2) 72%, transparent);
+  --st-accent: var(--azul-claro, #4da8da);
+  --st-accent-ink: var(--azul-oscuro, #04122b);
+  --st-accent-soft: color-mix(in srgb, var(--azul-claro, #4da8da) 16%, transparent);
+
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  border-radius: 14px;
+  overflow: visible;
+}
+
+html.cys-modo-claro .st-card,
+html.cys-a11y-modo-claro .st-card,
+html[data-cys-tema="claro"] .st-card {
+  --st-surface: #ffffff;
+  --st-surface-soft: #f8fafc;
+  --st-field: #ffffff;
+  --st-border: #e2e8f0;
+  --st-divider: #e2e8f0;
+  --st-text: #0f172a;
+  --st-muted: #475569;
+  --st-accent: #a82315;
+  --st-accent-ink: #ffffff;
+  --st-accent-soft: rgba(168, 35, 21, 0.1);
+}
+
+.st-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.05rem 1.25rem;
+  border-bottom: 1px solid var(--st-divider);
+}
+
+.st-filters__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.st-searchbar {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  height: 44px;
+  background: var(--st-field);
+  border: 1px solid var(--st-accent);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+}
+
+.st-searchbar:focus-within {
+  box-shadow: 0 0 0 3px var(--st-accent-soft);
+}
+
+.st-searchbar__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0 0.9rem;
+  margin: 0;
+  cursor: text;
+}
+
+.st-searchbar__field > i {
+  font-size: 1rem;
+  color: var(--st-muted);
+  flex-shrink: 0;
+}
+
+.st-searchbar__field input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--st-text) !important;
+  font-size: 0.92rem;
+  padding: 0 !important;
+}
+
+.st-searchbar__field input::placeholder {
+  color: var(--st-muted);
+  opacity: 0.85;
+}
+
+.st-searchbar__toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.85rem;
+  border: 0;
+  border-left: 1px solid var(--st-border);
+  background: transparent;
+  color: var(--st-accent);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.st-searchbar__toggle:hover {
+  background: var(--st-accent-soft);
+}
+
+.st-searchbar__toggle .chev {
+  font-size: 0.72rem;
+  transition: transform 0.2s ease;
+}
+
+.st-searchbar__toggle[aria-expanded="true"] .chev {
+  transform: rotate(180deg);
+}
+
+.st-filtros-contador {
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.18rem 0.42rem;
+}
+
+.st-searchbar__go {
+  flex: 0 0 auto;
+  width: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.st-searchbar__go:hover {
+  filter: brightness(1.08);
+}
+
+/* Botón Exportar y menú desplegable (idéntico a Ventas) */
+.st-export-dropdown {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.st-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1.05rem;
+  border: 1px solid var(--st-border);
+  border-radius: 12px;
+  background: var(--st-field);
+  color: var(--st-text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.st-export-btn:hover,
+.st-export-dropdown.is-open .st-export-btn {
+  border-color: var(--st-accent);
+  background: var(--st-accent-soft);
+}
+
+.st-export-chevron {
+  font-size: 0.72rem;
+  transition: transform 0.18s ease;
+}
+
+.st-export-dropdown.is-open .st-export-chevron {
+  transform: rotate(180deg);
+}
+
+.st-export-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 195px;
+  padding: 0.4rem;
+  border-radius: 12px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 1050;
+}
+
+.st-export-dropdown.is-open .st-export-menu {
+  display: flex;
+}
+
+.st-export-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--st-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.st-export-item:hover {
+  background: var(--st-accent-soft);
+  color: var(--st-text);
+}
+
+.st-export-item--word i { color: #3b82f6; }
+.st-export-item--excel i { color: #22c55e; }
+.st-export-item--pdf i { color: #ef4444; }
+.st-export-item--print i { color: var(--st-accent); }
+
+/* Panel de filtros plegable */
+.st-adv {
+  padding: 1rem 1.15rem 0.85rem;
+  border-radius: 12px;
+  background: var(--st-surface-soft);
+  border: 1px solid var(--st-border);
+}
+
+.st-adv__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem 0.9rem;
+  align-items: end;
+}
+
+.st-fbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.st-fbox label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--st-muted);
+  margin: 0;
+}
+
+.st-field {
+  height: 40px;
+  background-color: var(--st-field) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 10px !important;
+  color: var(--st-text) !important;
+  font-size: 0.86rem !important;
+  color-scheme: dark;
+}
+
+html.cys-modo-claro .st-field,
+html.cys-a11y-modo-claro .st-field,
+html[data-cys-tema="claro"] .st-field {
+  color-scheme: light;
+}
+
+.st-field:focus {
+  border-color: var(--st-accent) !important;
+  box-shadow: 0 0 0 3px var(--st-accent-soft) !important;
+}
+
+.st-field option {
+  background: var(--st-surface);
+  color: var(--st-text);
+}
+
+.st-adv__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 40px;
+  padding: 0 1.1rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: filter 0.15s ease, color 0.15s ease;
+}
+
+.st-btn--accent {
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+}
+
+.st-btn--accent:hover {
+  filter: brightness(1.08);
+  color: var(--st-accent-ink);
+}
+
+.st-btn--link {
+  background: transparent;
+  color: var(--st-muted);
+  padding: 0 0.45rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.st-btn--link:hover {
+  color: var(--st-text);
+}
+
+.st-adv__hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: var(--st-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.st-card .lotes-table-wrap {
+  border: 0;
+  border-radius: 0 0 14px 14px;
+}
+
+/* KPI cards — dorado de marca fijo en las 4 variantes */
+.kpi-card--stock,
+.kpi-card--lotes-activos,
+.kpi-card--por-vencer,
+.kpi-card--vencidos {
+  background: var(--fondo-card);
+  border-left: 3px solid #CF9C48;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 8px;
+}
+
+.kpi-value--claro {
+  color: var(--texto);
+}
+
+.kpi-icon--productos,
+.kpi-icon--lotes-activos,
+.kpi-icon--por-vencer,
+.kpi-icon--vencidos {
+  color: #CF9C48;
+}
+
+/* Encabezado de sección */
+.lotes-seccion-icon {
+  color: #CF9C48;
+  font-size: 1.5rem;
+}
+
+.lotes-seccion-titulo {
+  color: var(--texto);
+}
+
+/* Buscador de lotes */
+.lotes-search-prefix {
+  background: var(--azul-claro);
+  border: none;
+  border-radius: 10px 0 0 10px;
+  color: var(--fondo);
+  width: 42px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.lotes-search-input {
+  background: color-mix(in srgb, var(--fondo) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 20%, transparent);
+  border-left: none;
+  border-radius: 0 10px 10px 0 !important;
+  color: var(--texto);
+}
+
+/* ── Botón Filtros ──
+   Bootstrap 5.3 pinta los estados del .btn con variables (--bs-btn-*).
+   Se definen todas con el mismo color para que NO cambie al pasar el mouse,
+   hacer clic, enfocar o abrir el panel. */
+.lotes-filtro-btn {
+  --lotes-btn-bg: color-mix(in srgb, var(--azul-claro) 80%, black);
+  --lotes-btn-borde: color-mix(in srgb, var(--azul-claro) 35%, transparent);
+  --lotes-btn-texto: #fff;
+
+  --bs-btn-color: var(--lotes-btn-texto);
+  --bs-btn-bg: var(--lotes-btn-bg);
+  --bs-btn-border-color: var(--lotes-btn-borde);
+  --bs-btn-hover-color: var(--lotes-btn-texto);
+  --bs-btn-hover-bg: var(--lotes-btn-bg);
+  --bs-btn-hover-border-color: var(--lotes-btn-borde);
+  --bs-btn-focus-shadow-rgb: 0, 0, 0;
+  --bs-btn-active-color: var(--lotes-btn-texto);
+  --bs-btn-active-bg: var(--lotes-btn-bg);
+  --bs-btn-active-border-color: var(--lotes-btn-borde);
+  --bs-btn-active-shadow: none;
+
+  font-size: .82rem;
+  border-radius: 8px;
+  min-width: 100px;
+  width: auto;
+  text-align: left;
+  transition: filter .15s ease;
+}
+
+.lotes-filtro-btn,
+.lotes-filtro-btn:hover,
+.lotes-filtro-btn:focus,
+.lotes-filtro-btn:focus-visible,
+.lotes-filtro-btn:active,
+.lotes-filtro-btn.show,
+.lotes-filtro-btn[aria-expanded="true"] {
+  background: var(--lotes-btn-bg) !important;
+  border: 1px solid var(--lotes-btn-borde) !important;
+  color: var(--lotes-btn-texto) !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+.lotes-filtro-btn:hover {
+  filter: brightness(1.15);
+}
+
+.lotes-filtro-menu {
+  background: var(--fondo-card2);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 35%, transparent);
+  min-width: 170px;
+}
+
+.lotes-filtro-menu .dropdown-item {
+  color: color-mix(in srgb, var(--texto) 85%, transparent);
+  font-size: .82rem;
+}
+
+/* Tabla lotes */
+.lotes-table-wrap {
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 18%, transparent);
+}
+
+#tablaLotes {
+  --bs-table-bg: color-mix(in srgb, var(--fondo-card) 83%, transparent);
+  --bs-table-hover-bg: color-mix(in srgb, var(--texto) 7%, transparent);
+  --bs-table-color: var(--texto);
+  --bs-table-border-color: color-mix(in srgb, var(--azul-claro) 12%, transparent);
+}
+
+#tablaLotes thead {
+  background: color-mix(in srgb, var(--fondo-card2) 90%, transparent);
+}
+
+#tablaLotes thead tr {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: color-mix(in srgb, var(--texto) 50%, transparent);
+}
+
+/* Celdas de contenido */
+.lote-producto-nombre {
+  color: var(--texto);
+}
+
+.lote-presentacion-nombre {
+  color: color-mix(in srgb, var(--azul-claro) 80%, transparent);
+}
+
+.lote-badge-numero {
+  background: color-mix(in srgb, var(--azul-claro) 12%, transparent);
+  color: var(--azul-claro);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 25%, transparent);
+  font-size: .75rem;
+}
+
+.lote-stock-valor {
+  color: var(--texto);
+}
+
+.lote-stock-unidad {
+  color: color-mix(in srgb, var(--texto) 40%, transparent);
+}
+
+/* Nota: estas 3 estaban casi ilegibles (blanco casi puro sobre fondo
+   oscuro sin contraste real entre estados) — las dejé mapeadas a
+   var(--texto) para que se adapten al tema, pero si querías vencido
+   en rojo/dorado y por-vencer en ámbar, dímelo y les doy color real */
+.lote-fecha--vencido {
+  color: var(--texto);
+}
+
+.lote-fecha--por-vencer {
+  color: var(--texto);
+}
+
+.lote-fecha--ok {
+  color: color-mix(in srgb, var(--texto) 60%, transparent);
+}
+
+.lote-fecha--vacio {
+  color: color-mix(in srgb, var(--texto) 35%, transparent);
+}
+
+.lote-fecha-dias {
+  font-size: .7rem;
+  color: color-mix(in srgb, var(--texto) 40%, transparent);
+}
+
+.lote-badge-estado--vencido {
+  background: rgba(207, 156, 72, 0.15);
+  color: #CF9C48;
+  border: 1px solid rgba(207, 156, 72, 0.3);
+}
+
+.lote-badge-estado--por-vencer {
+  background: rgba(18, 221, 243, 0.15);
+  color: #00bec5;
+  border: 1px solid rgba(18, 224, 243, 0.3);
+}
+
+.lote-badge-estado--ok {
+  background: rgba(39, 174, 96, .12);
+  color: #1cd368;
+  border: 1px solid rgba(39, 174, 96, .25);
+}
+
+.lote-costo-valor {
+  color: var(--azul-claro);
+}
+
+.lote-valor-total {
+  color: color-mix(in srgb, var(--texto) 70%, transparent);
+  font-size: .85rem;
+}
+
+.lote-valor-vacio {
+  color: color-mix(in srgb, var(--texto) 35%, transparent);
+}
+
+.lotes-sin-resultados {
+  color: color-mix(in srgb, var(--texto) 35%, transparent);
+}
+
+/* Modal editar lote */
+.lote-modal-content {
+  background: var(--fondo-card);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 25%, transparent);
+}
+
+.lote-modal-header {
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent);
+}
+
+.lote-modal-titulo {
+  color: var(--texto);
+  font-size: 1rem;
+}
+
+.lote-modal-footer {
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent);
+}
+
+.lote-modal-info-box {
+  background: color-mix(in srgb, var(--azul-claro) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 12%, transparent);
+}
+
+.lote-modal-producto-nombre {
+  color: var(--texto);
+}
+
+.lote-modal-presentacion-nombre {
+  color: color-mix(in srgb, var(--azul-claro) 80%, transparent);
+}
+
+.lote-modal-label {
+  color: color-mix(in srgb, var(--texto) 70%, transparent);
+}
+
+.lote-modal-input {
+  background: color-mix(in srgb, var(--fondo) 70%, transparent);
+  border-color: color-mix(in srgb, var(--azul-claro) 30%, transparent);
+  color: var(--texto);
+}
+
+.lote-modal-input--stock {
+  font-size: 1.1rem;
+}
+
+.buscar-lote-grupo {
+  max-width: 360px;
+  width: 100%;
+}
+
+.lote-modal-dialog {
+  max-width: 440px;
+}
+
+.lote-modal-icono-titulo {
+  color: #CF9C48;
+}
+
+/* ── Panel expandible (Responsive) ── */
+#tablaLotes.dataTable>tbody>tr.child {
+  background: var(--fondo-card2) !important;
+  padding: .75rem 1rem !important;
+}
+
+#tablaLotes.dataTable>tbody>tr.child:hover {
+  background: color-mix(in srgb, var(--fondo) 85%, transparent) !important;
+}
+
+#tablaLotes.dataTable>tbody>tr.child ul.dtr-details>li {
+  border-bottom: 1px solid color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  padding: .6rem 0 !important;
+}
+
+#tablaLotes.dataTable>tbody>tr.child span.dtr-title {
+  color: var(--azul-claro) !important;
+  font-weight: 700 !important;
+  font-size: .78rem !important;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  min-width: 100px;
+}
+
+#tablaLotes.dataTable>tbody>tr.child span.dtr-data {
+  color: var(--texto) !important;
+}
+
+#tablaLotes.dataTable>tbody>tr>td.dtr-control:before {
+  border-left-color: color-mix(in srgb, var(--azul-claro) 60%, transparent) !important;
+}
+
+#tablaLotes.dataTable>tbody>tr.dtr-expanded>td.dtr-control:before {
+  border-top-color: color-mix(in srgb, var(--azul-claro) 60%, transparent) !important;
+}
+
+/* KPI cards: las 4 miden lo mismo aunque un título ocupe dos líneas */
+.kpi-card--stock,
+.kpi-card--lotes-activos,
+.kpi-card--por-vencer,
+.kpi-card--vencidos {
+  align-self: stretch;
+  /* se estira a la altura de la fila (flex o grid) */
+  height: 100%;
+  /* cubre el caso en que estén dentro de una columna de Bootstrap */
+  min-height: 150px;
+  /* respaldo: altura mínima igual para todas */
+  box-sizing: border-box;
+}
+
+/* ── Botón Filtros: chevron que gira + contador de filtros activos ── */
+.lotes-filtro-chevron {
+  font-size: 0.7rem;
+  transition: transform 0.2s ease;
+}
+
+[aria-expanded="true"]>.lotes-filtro-chevron {
+  transform: rotate(180deg);
+}
+
+.lotes-filtros-contador {
+  background: var(--rojo);
+  color: #fff;
+  font-size: 0.65rem;
+}
+
+/* ── Panel desplegable de filtros ── */
+.lotes-filtros-panel {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--texto) 3%, transparent);
+  border: 1px solid var(--azul-borde);
+  border-radius: 10px;
+}
+
+.lotes-filtro-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--texto-muted);
+}
+
+.lotes-filtro-input {
+  background-color: var(--fondo-card);
+  border: 1px solid var(--azul-borde);
+  color: var(--texto);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.lotes-filtro-input:focus {
+  background-color: var(--fondo-card);
+  color: var(--texto);
+  border-color: var(--azul-claro);
+  box-shadow: none;
+}
+
+/* ── Campos de fecha: ícono visible y campo clicable ── */
+.lotes-filtro-input[type="date"] {
+  color-scheme: light;
+  min-height: 38px;
+  cursor: pointer;
+}
+
+html[data-tema="oscuro"] .lotes-filtro-input[type="date"],
+html[data-cys-tema="oscuro"] .lotes-filtro-input[type="date"] {
+  color-scheme: dark;
+}
+
+.lotes-filtro-input[type="date"]::-webkit-calendar-picker-indicator {
+  display: block;
+  opacity: 1;
+  cursor: pointer;
+  filter: none;
+}
+.kpi-card--stock :is(span, small, p, h6, label, div):not([class*="kpi-value"]),
+.kpi-card--lotes-activos :is(span, small, p, h6, label, div):not([class*="kpi-value"]),
+.kpi-card--por-vencer :is(span, small, p, h6, label, div):not([class*="kpi-value"]),
+.kpi-card--vencidos :is(span, small, p, h6, label, div):not([class*="kpi-value"]) {
+  display: block;
+  text-transform: lowercase !important;
+  font-weight: 600 !important;
+  font-size: .9rem !important;
+  color: color-mix(in srgb, var(--texto) 75%, transparent) !important;
+}
+
+/* Primera letra en mayúscula */
+.kpi-card--stock :is(span, small, p, h6, label, div):not([class*="kpi-value"])::first-letter,
+.kpi-card--lotes-activos :is(span, small, p, h6, label, div):not([class*="kpi-value"])::first-letter,
+.kpi-card--por-vencer :is(span, small, p, h6, label, div):not([class*="kpi-value"])::first-letter,
+.kpi-card--vencidos :is(span, small, p, h6, label, div):not([class*="kpi-value"])::first-letter {
+  text-transform: uppercase !important;
+}

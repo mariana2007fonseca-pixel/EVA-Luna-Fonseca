@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Categorías — CYS Ltda{% endblock %}
+{% block page_title %}Gestión de categorías{% endblock %}
+{% block nav_categorias %}active{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=6" />
+<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=8" />
+<link rel="stylesheet" href="{% static 'css/categorias.css' %}?v=1" />
+{% endblock %}
+{% block content %}
+
+<div
+  class="container-fluid p-0 cys-categorias-page"
+  data-url-excel="{% url 'categoria_exportar_excel' %}"
+  data-url-pdf="{% url 'categoria_exportar_pdf' %}"
+>
+  <div class="cys-cat-layout">
+
+    <!-- ===== Nueva categoría ===== -->
+    <section class="cys-cat-panel cys-no-print">
+      <h2 class="cys-cat-panel__title"><i class="bi bi-plus-circle"></i> Nueva Categoría</h2>
+
+      <form method="post" action="{% url 'categoria_crear' %}" id="cysCrearForm" novalidate>
+        {% csrf_token %}
+
+        <label class="cys-field">
+          <span>Nombre <em>*</em></span>
+          <input type="text" id="cNombre" name="nombre" class="cys-cat-input" placeholder="Ej: Vinos" required />
+        </label>
+
+        <label class="cys-field">
+          <span>Código <em>*</em></span>
+          <input type="text" id="cCodigo" name="codigo" class="cys-cat-input cys-input-codigo" placeholder="EJ: VIN" maxlength="20" required />
+        </label>
+
+        <label class="cys-field">
+          <span>Descripción</span>
+          <textarea id="cDescripcion" name="descripcion" class="cys-cat-input" rows="3" maxlength="200" placeholder="Opcional..."></textarea>
+        </label>
+
+        <button type="submit" class="cys-btn cys-btn--primary cys-btn--block">
+          <i class="bi bi-check-circle"></i> Crear Categoría
+        </button>
+      </form>
+    </section>
+
+    <!-- ===== Listado con DataTables ===== -->
+    <section class="cys-cat-panel" id="seccionListaCategorias">
+      <div class="cys-cat-panel__head flex-wrap gap-2">
+        <div>
+          <h2 class="cys-cat-panel__title mb-1"><i class="bi bi-tags"></i> Categorías</h2>
+        </div>
+
+        <div class="cys-cat-panel__tools cys-no-print d-flex align-items-center gap-2">
+          <div class="cys-export" id="cysExport">
+            <button class="cys-btn cys-btn--export" id="cysExportTrigger" type="button" aria-haspopup="true">
+              <i class="bi bi-box-arrow-up"></i>
+              <span>Exportar</span>
+              <i class="bi bi-chevron-down cys-export__chevron"></i>
+            </button>
+            <ul class="cys-export__menu" id="cysExportMenu">
+              <li data-export="excel"><i class="bi bi-file-earmark-excel cys-ico-excel"></i> Excel</li>
+              <li data-export="pdf"><i class="bi bi-file-earmark-pdf cys-ico-pdf"></i> PDF</li>
+              <li data-export="imprimir"><i class="bi bi-printer cys-ico-print"></i> Imprimir</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Buscador + botón Filtros ===== -->
+      <div class="cys-toolbar cys-no-print">
+        <div class="cys-buscador">
+          <span class="cys-buscador__ico"><i class="bi bi-search"></i></span>
+          <input type="search" id="cysBuscar" placeholder="Buscar por código, nombre o descripción…" autocomplete="off" />
+        </div>
+        <button type="button" class="cys-btn-filtros" id="cysFiltrosBtn" aria-expanded="false" aria-controls="cysFiltrosPanel">
+          <i class="bi bi-funnel"></i> Filtros <i class="bi bi-chevron-down cys-filtros-chev"></i>
+        </button>
+      </div>
+
+      <!-- ===== Panel desplegable de filtros ===== -->
+      <div class="cys-filtros-panel cys-no-print" id="cysFiltrosPanel">
+        <label>
+          <span>Estado</span>
+          <select id="cysFiltroEstado" class="cys-cat-input">
+            <option value="">Todos ({{ categorias|length }})</option>
+            <option value="Activa">Activas ({{ total_activas }})</option>
+            <option value="Inactiva">Inactivas ({{ total_inactivas }})</option>
+          </select>
+        </label>
+
+        <button type="button" class="cys-btn-limpiar" id="cysLimpiarFiltros">
+          <i class="bi bi-x-circle"></i> Limpiar filtros
+        </button>
+      </div>
+
+      <div class="table-responsive mt-3">
+        <table id="tablaCategorias" class="cys-inv-table table align-middle cys-table w-100">
+          <thead>
+            <tr>
+              <th style="width: 100px;">Código</th>
+              <th>Nombre</th>
+              <th>Descripción</th>
+              <th class="text-center">Productos</th>
+              <th class="text-center" style="width: 120px;">Estado</th>
+              <th class="text-center" style="width: 90px;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categorias %}
+            <tr class="{% if not cat.activo %}cys-fila-inactiva{% endif %}">
+              <td>
+                <span class="cys-cat-badge font-monospace fw-bold">{{ cat.codigo }}</span>
+              </td>
+              <td class="fw-bold">{{ cat.nombre }}</td>
+              <td class="text-muted small">{{ cat.descripcion|default:"—"|truncatechars:55 }}</td>
+              <td class="text-center">
+                <span class="badge bg-info bg-opacity-25 text-info px-2.5 py-1">
+                  <i class="bi bi-box-seam me-1"></i>{{ cat.total_productos|default:cat.productos.count }}
+                </span>
+              </td>
+              <td class="text-center cys-col-estado" data-filter="{% if cat.activo %}Activa{% else %}Inactiva{% endif %}">
+                {% if cat.activo %}
+                  <span class="cys-estado cys-estado--activa"><i class="bi bi-check-circle"></i> Activa</span>
+                {% else %}
+                  <span class="cys-estado cys-estado--inactiva"><i class="bi bi-x-circle"></i> Inactiva</span>
+                {% endif %}
+              </td>
+              <td class="text-center cys-col-acciones">
+                <div class="dropdown">
+                  <button class="btn btn-sm cys-btn-acciones" type="button"
+                          data-bs-toggle="dropdown" aria-expanded="false" title="Acciones">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end cys-menu-acciones">
+                    <li>
+                      <button class="dropdown-item cys-action-btn--edit" type="button"
+                              data-url="{% url 'categoria_editar' cat.pk %}"
+                              data-nombre="{{ cat.nombre }}"
+                              data-codigo="{{ cat.codigo }}"
+                              data-descripcion="{{ cat.descripcion|default_if_none:'' }}">
+                        <i class="bi bi-pencil"></i> Editar
+                      </button>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <form method="post" action="{% url 'categoria_toggle_activo' cat.pk %}" class="cys-form-toggle" data-nombre="{{ cat.nombre }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="{% if cat.activo %}desactivar{% else %}activar{% endif %}">
+                        {% if cat.activo %}
+                        <button class="dropdown-item cys-item-desactivar cys-btn-confirmar-toggle" type="button">
+                          <i class="bi bi-pause-circle"></i> Desactivar
+                        </button>
+                        {% else %}
+                        <button class="dropdown-item cys-item-activar" type="submit">
+                          <i class="bi bi-play-circle"></i> Activar
+                        </button>
+                        {% endif %}
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== MODAL: Editar categoría ===== -->
+<div class="cys-modal-overlay" id="cysModalOverlay">
+  <div class="cys-modal">
+    <header class="cys-modal__header">
+      <div class="cys-modal__header-left">
+        <div class="cys-modal-icon"><i class="bi bi-pencil-square"></i></div>
+        <div>
+          <h2>Editar categoría</h2>
+          <p class="cys-modal-subtitle">Modifica los datos de la categoría</p>
+        </div>
+      </div>
+      <button class="cys-icon-btn" id="cysModalClose" aria-label="Cerrar" type="button"><i class="bi bi-x-lg"></i></button>
+    </header>
+
+    <form class="cys-modal__body" id="cysEditarForm" method="post" action="" novalidate>
+      {% csrf_token %}
+
+      <label class="cys-field">
+        <span>Nombre de la categoría <em>*</em></span>
+        <div class="cys-input-icon">
+          <i class="bi bi-tag"></i>
+          <input type="text" id="fieldNombre" name="nombre" placeholder="Ej. Vinos" required />
+        </div>
+      </label>
+
+      <label class="cys-field">
+        <span>Código <em>*</em></span>
+        <div class="cys-input-icon">
+          <i class="bi bi-upc"></i>
+          <input type="text" id="fieldCodigo" name="codigo" class="cys-input-codigo" placeholder="Ej. VIN" maxlength="20" required />
+        </div>
+      </label>
+
+      <label class="cys-field">
+        <span>Descripción</span>
+        <textarea id="fieldDescripcion" name="descripcion" maxlength="200" placeholder="Opcional"></textarea>
+        <span class="cys-char-count" id="cysCharCount">0/200</span>
+      </label>
+
+      <footer class="cys-modal__footer">
+        <button type="button" class="cys-btn cys-btn--ghost" id="cysCancelBtn">Cancelar</button>
+        <button type="submit" class="cys-btn cys-btn--primary"><i class="bi bi-save"></i> Guardar cambios</button>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: Confirmar desactivación ===== -->
+<div class="cys-modal-overlay" id="cysConfirmOverlay">
+  <div class="cys-modal cys-modal--sm">
+    <header class="cys-modal__header">
+      <div class="cys-modal__header-left">
+        <div class="cys-modal-icon cys-modal-icon--warn"><i class="bi bi-exclamation-triangle"></i></div>
+        <h2>Desactivar categoría</h2>
+      </div>
+      <button class="cys-icon-btn" id="cysConfirmClose" aria-label="Cerrar" type="button"><i class="bi bi-x-lg"></i></button>
+    </header>
+    <div class="cys-modal__body">
+      <p class="cys-confirm-text" id="cysConfirmText">
+        Las categorías no se eliminan, solo se desactivan para conservar el histórico de productos. ¿Deseas desactivarla?
+      </p>
+      <footer class="cys-modal__footer">
+        <button type="button" class="cys-btn cys-btn--ghost" id="cysConfirmCancel">Cancelar</button>
+        <button type="button" class="cys-btn cys-btn--danger" id="cysConfirmOk">Desactivar</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Mensajes de Django -> avisos (toast) ===== -->
+{% if messages %}
+<div id="cysMensajes" hidden>
+  {% for m in messages %}<span data-tipo="{{ m.tags }}">{{ m }}</span>{% endfor %}
+</div>
+{% endif %}
+
+<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'js/datatables.min.js' %}"></script>
+<script src="{% static 'js/categorias/categorias.js' %}?v=20"></script>
+
+{% endblock %}.

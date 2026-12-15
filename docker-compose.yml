@@ -1,12 +1,20 @@
-
 services:
-
   web:
-    build: .
-    command: python Sena/manage.py runserver 0.0.0.0:8000
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sh -c "python manage.py migrate --run-syncdb --noinput && exec python manage.py runserver 0.0.0.0:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DJANGO_DEBUG: "True"
+      DJANGO_USE_SQLITE: "True"
+      DJANGO_SQLITE_PATH: /data/db.sqlite3
     volumes:
-      - .:/app
+      - sqlite_data:/data
     ports:
       - "8000:8000"
-    environment:
-      - DEBUG=1
+
+volumes:
+  sqlite_data:

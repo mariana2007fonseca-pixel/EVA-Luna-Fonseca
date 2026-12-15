@@ -1,0 +1,73 @@
+/* ============================================================
+   ASIDE/SIDEBAR — ESTILOS EN LÍNEA EXTRAÍDOS
+   ============================================================ */
+
+/* Contenedores flex para links padres */
+.sb-link-parent-flex {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+/* Link dentro del contenedor flex */
+.sb-link-parent-inner {
+  color: inherit;
+  padding: 10px 14px;
+}
+
+/* Botones chevron para submenús */
+.sb-submenu-toggle {
+  background: none !important;
+  border: none !important;
+  color: inherit !important;
+  padding: 10px 14px !important;
+  cursor: pointer !important;
+}
+
+/* Links flex-grow */
+.sb-link-flex-grow {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2 !important;
+  flex-grow: 1 !important;
+  text-decoration: none !important;
+  color: inherit !important;
+  padding: 10px 14px !important;
+}
+
+/* Span para nombres de menú */
+.sb-link-flex-grow > span {
+  flex-grow: 1;
+}
+/* ============================================================
+   TOOLTIPS — color según el botón (Ayuda / Configuración / Cerrar Sesión)
+   ============================================================ */
+.tooltip.cys-tip-ayuda .tooltip-inner {
+  background: rgba(4,14,28,.92);
+  color: #4dd0e1;
+  border: 1px solid rgba(77,208,225,.4);
+  box-shadow: 0 0 12px rgba(77,208,225,.35);
+}
+.tooltip.cys-tip-ayuda .tooltip-arrow::before {
+  border-right-color: rgba(4,14,28,.92) !important;
+}
+
+.tooltip.cys-tip-config .tooltip-inner {
+  background: rgba(4,14,28,.92);
+  color: #f1c40f;
+  border: 1px solid rgba(241,196,15,.4);
+  box-shadow: 0 0 12px rgba(241,196,15,.35);
+}
+.tooltip.cys-tip-config .tooltip-arrow::before {
+  border-right-color: rgba(4,14,28,.92) !important;
+}
+
+.tooltip.cys-tip-logout .tooltip-inner {
+  background: rgba(4,14,28,.92);
+  color: #ff8a8a;
+  border: 1px solid rgba(232,112,112,.4);
+  box-shadow: 0 0 12px rgba(232,112,112,.35);
+}
+.tooltip.cys-tip-logout .tooltip-arrow::before {
+  border-right-color: rgba(4,14,28,.92) !important;
+}

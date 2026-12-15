@@ -1,0 +1,2363 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../../fonts/PlusJakartaSans-VariableFont_wght.woff2") format("woff2-variations"),
+    url("../../fonts/PlusJakartaSans-VariableFont_wght.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================================
+   VARIABLES — ahora salen del sistema de temas (base.js)
+   base.js pone --fondo, --fondo-card, --texto, --azul-claro...
+   en <html>; aquí solo se mapean a los nombres --cys-* de
+   esta página. Los valores de respaldo son el tema oscuro.
+   ========================================================= */
+:root {
+  --cys-bg: var(--fondo, #0a1628);
+  --cys-surface: var(--fondo-card, #0f2036);
+  --cys-surface-alt: var(--fondo-card2, #12243c);
+  --cys-border: var(--azul-borde, rgba(77, 168, 218, 0.2));
+  --cys-border-soft: color-mix(in srgb, var(--azul-claro, #4da8da) 14%, transparent);
+
+  --cys-text: var(--texto, #eef3fb);
+  --cys-text-secondary: var(--texto-muted, #8ea3c4);
+  --cys-text-muted: var(--gris-claro, #5c7195);
+
+  /* Color de acento del tema (y color del texto que va encima) */
+  --cys-accent: var(--azul-claro, #4da8da);
+  --cys-accent-soft: var(--azul-glow, rgba(77, 168, 218, 0.15));
+  --cys-accent-border: color-mix(in srgb, var(--cys-accent) 40%, transparent);
+  --cys-on-accent: var(--fondo, #0a2240);
+
+  /* amber / cyan / blue ahora siguen el acento del tema */
+  --cys-amber: var(--cys-accent);
+  --cys-amber-dark: var(--cys-accent);
+  --cys-amber-soft: var(--cys-accent-soft);
+  --cys-amber-border: var(--cys-accent-border);
+
+  --cys-cyan: var(--cys-accent);
+  --cys-cyan-soft: var(--cys-accent-soft);
+  --cys-cyan-border: color-mix(in srgb, var(--cys-accent) 55%, transparent);
+
+  --cys-blue: var(--cys-accent);
+  --cys-blue-soft: var(--cys-accent-soft);
+  --cys-blue-border: var(--cys-accent-border);
+
+  --cys-green: var(--verde, #22c55e);
+  --cys-green-soft: color-mix(in srgb, var(--cys-green) 14%, transparent);
+  --cys-green-border: color-mix(in srgb, var(--cys-green) 40%, transparent);
+  --cys-red: var(--rojo, #ef4444);
+  --cys-red-soft: color-mix(in srgb, var(--cys-red) 14%, transparent);
+  --cys-red-border: color-mix(in srgb, var(--cys-red) 40%, transparent);
+
+  --cys-radius-sm: 8px;
+  --cys-radius-md: 12px;
+  --cys-radius-lg: 16px;
+  --cys-radius-pill: 999px;
+  /* botones ovalados */
+
+  --cys-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Page header ---------- */
+
+.cys-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.cys-page-header__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cys-page-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--cys-radius-md);
+  background: var(--cys-amber-soft);
+  border: 1px solid var(--cys-amber-border);
+  color: var(--cys-amber);
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cys-page-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--cys-text);
+}
+
+.cys-page-subtitle {
+  margin: 2px 0 0;
+  color: var(--cys-text-secondary);
+  font-size: 14px;
+}
+
+/* Zona derecha: Desde | Hasta | Exportar | Nueva marca, todo en una fila */
+.cys-page-header__right {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* ---------- Campos de fecha (Desde / Hasta) ---------- */
+
+.cys-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.cys-date-field label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cys-cyan);
+}
+
+.cys-date-field input[type="date"] {
+  width: 160px;
+  height: 46px;
+  box-sizing: border-box;
+  background: var(--cys-bg);
+  border: 1px solid var(--cys-cyan-border);
+  border-radius: var(--cys-radius-sm);
+  padding: 0 12px;
+  color: var(--cys-text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  color-scheme: dark;
+}
+
+/* El calendario nativo se ve claro u oscuro según el tema */
+:root.cys-modo-claro .cys-date-field input[type="date"],
+:root[data-tema="claro"] .cys-date-field input[type="date"] {
+  color-scheme: light;
+}
+
+.cys-date-field input[type="date"]:focus {
+  border-color: var(--cys-cyan);
+  box-shadow: 0 0 0 3px var(--cys-cyan-soft);
+}
+
+.cys-date-field input[type="date"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cys-date-field input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.9;
+  filter: invert(62%) sepia(46%) saturate(580%) hue-rotate(170deg) brightness(95%);
+}
+
+:root.cys-modo-claro .cys-date-field input[type="date"]::-webkit-calendar-picker-indicator,
+:root[data-tema="claro"] .cys-date-field input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
+/* ---------- Exportar (botón + menú desplegable) ---------- */
+
+.cys-export {
+  position: relative;
+}
+
+.cys-btn--export {
+  height: 46px;
+  box-sizing: border-box;
+  background: var(--cys-blue-soft);
+  border: 1px solid var(--cys-blue);
+  color: var(--cys-text);
+  font-weight: 600;
+}
+
+.cys-btn--export:hover {
+  background: color-mix(in srgb, var(--cys-accent) 22%, transparent);
+}
+
+.cys-export__chevron {
+  font-size: 11px;
+  transition: transform 0.15s ease;
+}
+
+.cys-export--open .cys-export__chevron {
+  transform: rotate(180deg);
+}
+
+.cys-export__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 100%;
+  width: max-content;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--cys-surface-alt);
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-md);
+  box-shadow: var(--cys-shadow);
+  z-index: 30;
+  display: none;
+}
+
+.cys-export--open .cys-export__menu {
+  display: block;
+}
+
+.cys-export__menu li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  font-size: 14px;
+  color: var(--cys-text);
+  border-radius: var(--cys-radius-sm);
+  cursor: pointer;
+  list-style: none;
+}
+
+.cys-export__menu li i {
+  font-size: 17px;
+}
+
+.cys-export__menu li:hover {
+  background: var(--cys-blue-soft);
+}
+
+/* ---------- Botones propios de esta página ---------- */
+
+.cys-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--cys-text-secondary);
+  font-size: 18px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--cys-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cys-icon-btn:hover {
+  background: var(--cys-surface-alt);
+  color: var(--cys-text);
+}
+
+.cys-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--cys-radius-sm);
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.cys-btn--primary {
+  background: var(--cys-accent);
+  color: var(--cys-on-accent);
+}
+
+.cys-btn--primary:hover {
+  filter: brightness(1.08);
+}
+
+.cys-btn--ghost {
+  background: transparent;
+  border-color: var(--cys-border);
+  color: var(--cys-text-secondary);
+}
+
+.cys-btn--ghost:hover {
+  color: var(--cys-text);
+  border-color: var(--cys-text-muted);
+}
+
+.cys-btn--danger {
+  background: var(--cys-red);
+  color: #fff;
+}
+
+.cys-btn--danger:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------- Tarjetas de resumen (IGUALES a Stock & Productos) ---------- */
+
+.cys-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.cys-kpi {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 88px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  background-color: var(--cys-surface);
+  border: 1px solid var(--cys-border-soft);
+  border-left: 2px solid var(--cys-amber);
+  border-radius: 10px;
+}
+
+.cys-kpi__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.cys-kpi__label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cys-text-secondary);
+}
+
+.cys-kpi__value {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cys-text);
+}
+
+.cys-kpi__icon {
+  font-size: 30px;
+  line-height: 1;
+  color: var(--cys-amber);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+/* ---------- Toolbar (buscar + filtro) ---------- */
+
+.cys-toolbar {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.cys-search {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  align-items: stretch;
+  background: var(--cys-surface);
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-sm);
+  overflow: hidden;
+  padding: 0;
+}
+
+.cys-search__icon {
+  flex-shrink: 0;
+  width: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cys-blue);
+  color: var(--cys-on-accent);
+  font-size: 15px;
+}
+
+.cys-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--cys-text);
+  font-size: 14px;
+  padding: 12px 16px;
+}
+
+.cys-search input::placeholder {
+  color: var(--cys-text-muted);
+}
+
+.cys-search:focus-within {
+  border-color: var(--cys-blue);
+}
+
+.cys-select {
+  position: relative;
+  width: 220px;
+}
+
+.cys-select__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--cys-surface);
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-sm);
+  padding: 12px 16px;
+  color: var(--cys-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cys-select__trigger i {
+  color: var(--cys-text-muted);
+  font-size: 12px;
+  transition: transform 0.15s ease;
+}
+
+.cys-select__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--cys-surface-alt);
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-sm);
+  overflow: hidden;
+  box-shadow: var(--cys-shadow);
+  z-index: 15;
+  display: none;
+}
+
+.cys-select__menu li {
+  padding: 10px 16px;
+  font-size: 14px;
+  color: var(--cys-text-secondary);
+  cursor: pointer;
+}
+
+.cys-select__menu li:hover {
+  background: var(--cys-amber-soft);
+  color: var(--cys-amber);
+}
+
+.cys-select--open .cys-select__menu {
+  display: block;
+}
+
+.cys-select--open .cys-select__trigger i {
+  transform: rotate(180deg);
+}
+
+/* ---------- Tabla ---------- */
+
+.cys-table-card {
+  background: var(--cys-surface);
+  border: 1px solid var(--cys-border-soft);
+  border-radius: var(--cys-radius-md);
+  overflow: hidden;
+}
+
+.cys-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cys-table thead th {
+  text-align: center;
+  letter-spacing: 0.03em;
+  color: var(--cys-text-muted);
+  font-weight: 600;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--cys-border-soft);
+  background: var(--cys-surface-alt);
+}
+
+.cys-table tbody td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--cys-border-soft);
+  font-size: 14px;
+  color: var(--cys-text);
+  vertical-align: middle;
+  text-align: center;
+}
+
+.cys-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cys-table tbody tr:hover {
+  background: color-mix(in srgb, var(--cys-text) 4%, transparent);
+}
+
+.cys-col-num {
+  width: 48px;
+}
+
+.cys-col-center,
+.cys-table td.cys-col-center {
+  text-align: center;
+}
+
+.cys-col-actions {
+  width: 120px;
+}
+
+.cys-marca-name {
+  font-weight: 600;
+}
+
+.cys-marca-desc {
+  color: var(--cys-text-secondary);
+}
+
+.cys-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: var(--cys-text);
+}
+
+.cys-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cys-green);
+}
+
+.cys-status--inactiva::before {
+  background: var(--cys-red);
+}
+
+.cys-status--inactiva {
+  color: var(--cys-text-secondary);
+}
+
+.cys-row-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.cys-row-actions form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.cys-action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cys-radius-sm);
+  border: 1px solid;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cys-action-btn--edit {
+  border-color: var(--cys-amber-border);
+  color: var(--cys-amber);
+}
+
+.cys-action-btn--edit:hover {
+  background: var(--cys-amber-soft);
+}
+
+.cys-action-btn--activate {
+  border-color: var(--cys-green-border);
+  color: var(--cys-green);
+}
+
+.cys-action-btn--activate:hover {
+  background: var(--cys-green-soft);
+}
+
+.cys-action-btn--deactivate {
+  border-color: var(--cys-red-border);
+  color: var(--cys-red);
+}
+
+.cys-action-btn--deactivate:hover {
+  background: var(--cys-red-soft);
+}
+
+.cys-empty {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--cys-text-muted);
+  font-size: 14px;
+}
+
+.cys-table-card--empty .cys-table {
+  display: none;
+}
+
+.cys-table-card--empty .cys-empty {
+  display: block;
+}
+
+/* ---------- Ordenar columnas (sin DataTables) ---------- */
+.cys-table thead th.cys-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.cys-table thead th.cys-sortable:hover {
+  color: var(--cys-text) !important;
+}
+
+.cys-table thead th.cys-sortable::after {
+  content: "↕";
+  margin-left: 6px;
+  font-size: 11px;
+  opacity: 0.4;
+}
+
+.cys-table thead th.cys-sort-asc::after {
+  content: "▲";
+  opacity: 1;
+  color: var(--cys-amber);
+}
+
+.cys-table thead th.cys-sort-desc::after {
+  content: "▼";
+  opacity: 1;
+  color: var(--cys-amber);
+}
+
+/* Botón bloqueado mientras se envía / genera */
+.cys-btn:disabled,
+.cys-action-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ---------- Pie de tabla / paginación ---------- */
+
+.cys-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cys-table-count {
+  margin: 0;
+  color: var(--cys-text-secondary);
+  font-size: 13.5px;
+}
+
+.cys-pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cys-page-btn,
+.cys-page-numbers a,
+.cys-page-numbers button {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--cys-radius-sm);
+  border: 1px solid var(--cys-border);
+  background: var(--cys-surface);
+  color: var(--cys-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cys-page-btn:hover,
+.cys-page-numbers a:hover,
+.cys-page-numbers button:hover {
+  color: var(--cys-text);
+  border-color: var(--cys-text-muted);
+}
+
+.cys-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cys-page-numbers {
+  display: flex;
+  gap: 8px;
+}
+
+.cys-page-numbers a.cys-page-numbers__active,
+.cys-page-numbers button.cys-page-numbers__active {
+  background: var(--cys-amber);
+  border-color: var(--cys-amber);
+  color: var(--cys-on-accent);
+  font-weight: 700;
+}
+
+.cys-page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--cys-text-muted);
+  font-weight: 700;
+  user-select: none;
+}
+
+/* ---------- Modales ---------- */
+
+.cys-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 9, 18, 0.65);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+  padding-top: 140px;
+  overflow-y: auto;
+}
+
+.cys-modal-overlay--open {
+  display: flex;
+}
+
+.cys-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  margin-bottom: 40px;
+  background: var(--cys-surface);
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-lg);
+  box-shadow: var(--cys-shadow);
+}
+
+.cys-modal--sm {
+  max-width: 400px;
+}
+
+.cys-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--cys-border-soft);
+  position: sticky;
+  top: 0;
+  background: var(--cys-surface);
+  z-index: 1;
+}
+
+.cys-modal__header h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--cys-text);
+}
+
+.cys-modal__body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cys-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  color: var(--cys-text-secondary);
+}
+
+.cys-field input[type="text"] {
+  background: var(--cys-surface-alt);
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-sm);
+  padding: 11px 14px;
+  color: var(--cys-text);
+  font-size: 14px;
+  outline: none;
+}
+
+.cys-field input[type="text"]:focus {
+  border-color: var(--cys-amber);
+}
+
+.cys-field--switch {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cys-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.cys-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.cys-switch__track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--cys-border);
+  position: relative;
+  transition: background 0.15s ease;
+}
+
+.cys-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cys-text);
+  transition: transform 0.15s ease;
+}
+
+.cys-switch input:checked+.cys-switch__track {
+  background: var(--cys-green);
+}
+
+.cys-switch input:checked+.cys-switch__track .cys-switch__thumb {
+  transform: translateX(18px);
+}
+
+.cys-switch__label {
+  font-size: 13.5px;
+  color: var(--cys-text);
+}
+
+.cys-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.cys-confirm-text {
+  margin: 0 0 4px;
+  color: var(--cys-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cys-confirm-text strong {
+  color: var(--cys-text);
+}
+
+/* ---------- Alertas ---------- */
+
+.cys-alert {
+  padding: 12px 16px;
+  border-radius: var(--cys-radius-sm);
+  font-size: 14px;
+  margin-bottom: 16px;
+  border: 1px solid;
+}
+
+.cys-alert--success {
+  background: var(--cys-green-soft);
+  border-color: var(--cys-green-border);
+  color: var(--cys-green);
+}
+
+.cys-alert--error {
+  background: var(--cys-red-soft);
+  border-color: var(--cys-red-border);
+  color: var(--cys-red);
+}
+
+.cys-alert--warning {
+  background: var(--cys-amber-soft);
+  border-color: var(--cys-amber-border);
+  color: var(--cys-amber);
+}
+
+.cys-alert--info {
+  background: var(--cys-blue-soft);
+  border-color: var(--cys-blue-border);
+  color: var(--cys-blue);
+}
+
+/* ===== Modal Nueva/Editar marca (rediseño) ===== */
+.cys-modal__header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cys-modal-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--cys-radius-md);
+  background: var(--cys-blue-soft);
+  border: 1px solid var(--cys-blue-border);
+  color: var(--cys-blue);
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cys-modal-subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--cys-text-secondary);
+}
+
+.cys-field em {
+  color: var(--cys-red);
+  font-style: normal;
+  margin-left: 2px;
+}
+
+.cys-input-icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--cys-surface-alt);
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-sm);
+  padding: 11px 14px;
+}
+
+.cys-input-icon i {
+  color: var(--cys-text-muted);
+  font-size: 14px;
+}
+
+.cys-input-icon input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--cys-text);
+  font-size: 14px;
+}
+
+.cys-input-icon:focus-within {
+  border-color: var(--cys-blue);
+}
+
+#fieldDescripcion {
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  background: var(--cys-surface-alt);
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-sm);
+  padding: 11px 14px;
+  color: var(--cys-text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+
+#fieldDescripcion:focus {
+  border-color: var(--cys-blue);
+}
+
+.cys-char-count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--cys-text-muted);
+}
+
+.cys-estado-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cys-estado-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--cys-border);
+  border-radius: var(--cys-radius-md);
+  background: var(--cys-surface-alt);
+  cursor: pointer;
+}
+
+.cys-estado-card input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.cys-estado-card__radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--cys-text-muted);
+  flex-shrink: 0;
+  margin-top: 2px;
+  position: relative;
+}
+
+.cys-estado-card input:checked+.cys-estado-card__radio {
+  border-color: var(--cys-blue);
+}
+
+.cys-estado-card input:checked+.cys-estado-card__radio::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--cys-blue);
+}
+
+.cys-estado-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cys-estado-card__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cys-text);
+}
+
+.cys-estado-card__desc {
+  font-size: 12px;
+  color: var(--cys-text-secondary);
+  line-height: 1.4;
+}
+
+.cys-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.cys-dot--green {
+  background: var(--cys-green);
+}
+
+.cys-dot--red {
+  background: var(--cys-red);
+}
+
+.cys-estado-card--selected {
+  border-color: var(--cys-blue);
+  background: var(--cys-blue-soft);
+}
+
+#cysMarcaForm .cys-btn--primary {
+  background: var(--cys-accent) !important;
+  color: var(--cys-on-accent) !important;
+}
+
+#cysMarcaForm .cys-btn--primary:hover {
+  filter: brightness(1.08);
+}
+
+/* =========================================================
+   BLINDAJE — corrige lo que base.css pueda estar pisando
+   ========================================================= */
+
+/* Cabecera: todo en una sola fila, alineado abajo */
+.cys-marcas-page .cys-page-header {
+  align-items: flex-end !important;
+}
+
+.cys-marcas-page .cys-page-header__right {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 14px !important;
+}
+
+.cys-marcas-page .cys-date-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+
+.cys-marcas-page .cys-date-field label {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+  color: var(--cys-cyan) !important;
+}
+
+.cys-marcas-page .cys-date-field input[type="date"] {
+  width: 160px !important;
+  height: 46px !important;
+  background: var(--cys-bg) !important;
+  border: 1px solid var(--cys-cyan-border) !important;
+  border-radius: var(--cys-radius-sm) !important;
+  color: var(--cys-text) !important;
+  padding: 0 12px !important;
+  box-shadow: none !important;
+}
+
+.cys-marcas-page .cys-date-field input[type="date"]:focus {
+  border-color: var(--cys-cyan) !important;
+  box-shadow: 0 0 0 3px var(--cys-cyan-soft) !important;
+}
+
+.cys-marcas-page .cys-btn.cys-btn--export,
+.cys-marcas-page #cysExportTrigger {
+  height: 46px !important;
+  background: var(--cys-blue-soft) !important;
+  background-color: var(--cys-blue-soft) !important;
+  border: 1px solid var(--cys-blue) !important;
+  border-radius: var(--cys-radius-sm) !important;
+  color: var(--cys-text) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+.cys-marcas-page .cys-btn.cys-btn--export:hover {
+  background-color: color-mix(in srgb, var(--cys-accent) 22%, transparent) !important;
+}
+
+/* Menú de exportar: oculto por defecto, flotante, sin viñetas */
+.cys-marcas-page .cys-export {
+  position: relative !important;
+}
+
+.cys-marcas-page .cys-export__menu {
+  display: none !important;
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  right: 0 !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  list-style: none !important;
+  background-color: var(--cys-surface-alt) !important;
+  border: 1px solid var(--cys-border) !important;
+  border-radius: var(--cys-radius-md) !important;
+  box-shadow: var(--cys-shadow) !important;
+  z-index: 30 !important;
+}
+
+.cys-marcas-page .cys-export--open .cys-export__menu {
+  display: block !important;
+}
+
+.cys-marcas-page .cys-export__menu li {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  list-style: none !important;
+  padding: 11px 16px !important;
+  font-size: 14px !important;
+  color: var(--cys-text) !important;
+  border-radius: var(--cys-radius-sm) !important;
+  cursor: pointer !important;
+}
+
+.cys-marcas-page .cys-export__menu li::marker {
+  content: none;
+}
+
+.cys-marcas-page .cys-export__menu li:hover {
+  background: var(--cys-blue-soft) !important;
+}
+
+/* ---------- Filtro "Todos los estados" (blindado) ---------- */
+.cys-marcas-page .cys-toolbar {
+  position: relative !important;
+  z-index: 20 !important;
+}
+
+.cys-marcas-page .cys-select {
+  position: relative !important;
+  width: 220px !important;
+}
+
+.cys-marcas-page .cys-select__trigger {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  height: 46px !important;
+  box-sizing: border-box !important;
+  color: var(--cys-text) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+
+.cys-marcas-page .cys-select__menu {
+  display: none !important;
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  list-style: none !important;
+  background-color: var(--cys-surface-alt) !important;
+  border: 1px solid var(--cys-border) !important;
+  box-shadow: var(--cys-shadow) !important;
+  overflow: visible !important;
+  z-index: 40 !important;
+}
+
+.cys-marcas-page .cys-select--open .cys-select__menu {
+  display: block !important;
+}
+
+.cys-marcas-page .cys-select__menu li {
+  display: block !important;
+  list-style: none !important;
+  padding: 10px 16px !important;
+  font-size: 14px !important;
+  color: var(--cys-text-secondary) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+
+.cys-marcas-page .cys-select__menu li::marker {
+  content: none;
+}
+
+.cys-marcas-page .cys-select__menu li:hover {
+  background: var(--cys-amber-soft) !important;
+  color: var(--cys-amber) !important;
+}
+
+/* ---------- Tarjetas de resumen (blindado) ----------
+   Las 3 tarjetas (Marcas, Activas, Inactivas) usan EXACTAMENTE
+   el mismo estilo que las de Stock & Productos:
+   borde izquierdo de acento, número del color de texto, ícono de acento tenue.
+   Sin variantes de color por tarjeta. */
+.cys-marcas-page .cys-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+}
+
+.cys-marcas-page .cys-kpi,
+.cys-marcas-page .cys-kpi--total,
+.cys-marcas-page .cys-kpi--active,
+.cys-marcas-page .cys-kpi--inactive {
+  position: relative;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px;
+  min-height: 88px !important;
+  height: auto !important;
+  width: auto !important;
+  padding: 0 24px !important;
+  box-sizing: border-box;
+  background-color: var(--cys-surface) !important;
+  border: 1px solid var(--cys-border-soft) !important;
+  border-left: 2px solid var(--cys-amber) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.cys-marcas-page .cys-kpi__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left !important;
+}
+
+.cys-marcas-page .cys-kpi__label {
+  margin: 0 0 4px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--cys-text-secondary) !important;
+  text-align: left !important;
+}
+
+.cys-marcas-page .cys-kpi__value,
+.cys-marcas-page .cys-kpi--total .cys-kpi__value,
+.cys-marcas-page .cys-kpi--active .cys-kpi__value,
+.cys-marcas-page .cys-kpi--inactive .cys-kpi__value {
+  margin: 0 !important;
+  font-size: 32px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: var(--cys-text) !important;
+  text-align: left !important;
+}
+
+.cys-marcas-page .cys-kpi__icon,
+.cys-marcas-page .cys-kpi--total .cys-kpi__icon,
+.cys-marcas-page .cys-kpi--active .cys-kpi__icon,
+.cys-marcas-page .cys-kpi--inactive .cys-kpi__icon {
+  font-size: 30px !important;
+  line-height: 1;
+  color: var(--cys-amber) !important;
+  opacity: 0.6 !important;
+  flex-shrink: 0;
+}
+
+/* ---------- Botón principal ---------- */
+.cys-btn.cys-btn--primary,
+button.cys-btn--primary,
+a.cys-btn--primary,
+#btnNuevaMarca.cys-btn {
+  background: var(--cys-accent) !important;
+  background-color: var(--cys-accent) !important;
+  color: var(--cys-on-accent) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--cys-radius-sm) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+#btnNuevaMarca.cys-btn {
+  height: 46px !important;
+}
+
+.cys-table-card .cys-table thead th {
+  color: var(--cys-text-muted) !important;
+  background: var(--cys-surface-alt) !important;
+  text-transform: none !important;
+  font-size: 12px !important;
+  letter-spacing: .03em !important;
+  text-align: center !important;
+}
+
+.cys-table-card .cys-table tbody td {
+  text-align: center !important;
+}
+
+.cys-table-card,
+.cys-select__trigger {
+  background-color: var(--cys-surface) !important;
+}
+
+.cys-select__menu {
+  background-color: var(--cys-surface-alt) !important;
+}
+
+/* =========================================================
+   BOTONES OVALADOS (píldora)
+   Va después del blindaje para ganar sobre cualquier regla anterior.
+   ========================================================= */
+
+/* Botones con texto: Nueva marca, Exportar, Cancelar, Guardar marca */
+.cys-marcas-page .cys-btn,
+.cys-marcas-page .cys-btn.cys-btn--export,
+.cys-marcas-page #cysExportTrigger,
+.cys-marcas-page #btnNuevaMarca.cys-btn,
+.cys-btn.cys-btn--primary,
+button.cys-btn--primary,
+a.cys-btn--primary,
+.cys-modal .cys-btn,
+#cysMarcaForm .cys-btn {
+  border-radius: var(--cys-radius-pill) !important;
+  padding-left: 22px !important;
+  padding-right: 22px !important;
+}
+
+/* Botones solo con icono: círculos perfectos */
+.cys-marcas-page .cys-action-btn,
+.cys-action-btn,
+.cys-icon-btn,
+.cys-page-btn,
+.cys-page-numbers a,
+.cys-page-numbers button {
+  border-radius: var(--cys-radius-pill) !important;
+}
+
+/* Filtro de estado (botón desplegable) */
+.cys-marcas-page .cys-select__trigger,
+.cys-select__trigger {
+  border-radius: var(--cys-radius-pill) !important;
+  padding-left: 22px !important;
+  padding-right: 20px !important;
+}
+
+/* Menús desplegables: contenedor redondeado y opciones tipo píldora */
+.cys-marcas-page .cys-export__menu,
+.cys-marcas-page .cys-select__menu,
+.cys-select__menu {
+  border-radius: 20px !important;
+}
+
+.cys-marcas-page .cys-export__menu li,
+.cys-marcas-page .cys-select__menu li {
+  border-radius: var(--cys-radius-pill) !important;
+}
+
+/* ---------- OPCIONAL: buscador y fechas también ovalados ----------
+   Si los quieres cuadrados otra vez, borra este bloque completo. */
+.cys-search {
+  border-radius: var(--cys-radius-pill) !important;
+}
+
+.cys-search input {
+  padding-left: 18px;
+}
+
+.cys-marcas-page .cys-date-field input[type="date"] {
+  border-radius: var(--cys-radius-pill) !important;
+  padding-left: 18px !important;
+  padding-right: 14px !important;
+}
+
+/* ---------- fin del bloque opcional ---------- */
+
+/* ---------- Responsive (modal y pantallas pequeñas) ---------- */
+
+@media (max-width: 480px) {
+  .cys-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .cys-modal {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: var(--cys-radius-lg) var(--cys-radius-lg) 0 0;
+    margin: 0;
+  }
+
+  .cys-estado-options {
+    grid-template-columns: 1fr;
+  }
+
+  .cys-marcas-page .cys-date-field input[type="date"] {
+    width: 100% !important;
+  }
+
+  .cys-marcas-page .cys-kpi {
+    padding: 0 22px !important;
+  }
+
+  .cys-page-title {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* Apertura instantánea del modal */
+.cys-modal-overlay,
+.cys-modal-overlay *,
+.cys-modal,
+.cys-modal * {
+  transition: none !important;
+  animation: none !important;
+}
+
+.cys-modal-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* =========================================================
+   TOOLTIP — "Crear nueva marca" (igual al estilo de "Editar")
+   ========================================================= */
+.cys-marcas-page [data-tooltip] {
+  position: relative;
+}
+
+.cys-marcas-page [data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--cys-surface-alt);
+  border: 1px solid var(--cys-cyan-border);
+  color: var(--cys-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 8px;
+  box-shadow: var(--cys-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.cys-marcas-page [data-tooltip]:hover::after,
+.cys-marcas-page [data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* El tooltip no debe verse mientras el modal está abierto */
+.cys-modal-overlay--open ~ * [data-tooltip]::after {
+  display: none;
+}
+
+/* =========================================================
+   FIX MÓVIL — Marcas: encabezado y tarjetas pegados a la izquierda
+   (debe ir al FINAL del archivo para ganar sobre todo lo anterior)
+   ========================================================= */
+@media (max-width: 960px) {
+
+  /* Contenedor: sin centrado, sin desplazamientos */
+  .cys-marcas-page {
+    display: block !important;
+    text-align: left !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Encabezado: apilado, a la izquierda, ancho completo */
+  .cys-marcas-page .cys-page-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    margin: 0 0 20px 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+
+  .cys-marcas-page .cys-page-header__left {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+
+  /* Botones y fechas: debajo del título, a la izquierda, ancho completo */
+  .cys-marcas-page .cys-page-header__right {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .cys-marcas-page .cys-date-field {
+    flex: 1 1 140px !important;
+  }
+
+  .cys-marcas-page .cys-date-field input[type="date"] {
+    width: 100% !important;
+  }
+
+  .cys-marcas-page .cys-export,
+  .cys-marcas-page #btnNuevaMarca.cys-btn {
+    flex: 1 1 140px !important;
+  }
+
+  .cys-marcas-page .cys-export .cys-btn--export,
+  .cys-marcas-page #btnNuevaMarca.cys-btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* Tarjetas: una columna, pegadas a la izquierda, ancho completo */
+  .cys-marcas-page .cys-stats {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    justify-items: stretch !important;
+    justify-content: start !important;
+    width: 100% !important;
+    margin: 0 0 22px 0 !important;
+    padding: 0 !important;
+  }
+
+  .cys-marcas-page .cys-kpi {
+    width: 100% !important;
+    margin: 0 !important;
+    justify-self: stretch !important;
+  }
+
+  /* Buscador y filtro a todo el ancho */
+  .cys-marcas-page .cys-toolbar {
+    flex-direction: column;
+  }
+
+  .cys-marcas-page .cys-search {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .cys-marcas-page .cys-select {
+    width: 100% !important;
+  }
+
+  /* La tabla se desplaza dentro de su tarjeta, sin ensanchar la página */
+  .cys-table-card {
+    overflow-x: auto !important;
+  }
+}
+
+/* =========================================================
+   FIX MÓVIL 2 — Encabezado "Marcas" pegado a la izquierda
+   No depende de .cys-marcas-page y usa mayor especificidad,
+   por si base.css o el layout lo está empujando a la derecha.
+   (mantener SIEMPRE al final del archivo)
+   ========================================================= */
+@media (max-width: 960px) {
+
+  html body .cys-page-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 0 20px 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    transform: none !important;
+    text-align: left !important;
+  }
+
+  /* Cada bloque hijo se alinea a la izquierda, sin importar lo heredado */
+  html body .cys-page-header > * {
+    align-self: flex-start !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    text-align: left !important;
+  }
+
+  html body .cys-page-header .cys-page-header__left {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+  }
+
+  html body .cys-page-header .cys-page-header__left > * {
+    margin-left: 0 !important;
+    text-align: left !important;
+  }
+
+  html body .cys-page-header .cys-page-title,
+  html body .cys-page-header .cys-page-subtitle {
+    text-align: left !important;
+  }
+
+  html body .cys-page-header .cys-page-header__right {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: flex-end !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+  }
+
+  html body .cys-page-header .cys-export,
+  html body .cys-page-header #btnNuevaMarca {
+    flex: 1 1 140px !important;
+    margin-left: 0 !important;
+  }
+
+  html body .cys-page-header .cys-export .cys-btn--export,
+  html body .cys-page-header #btnNuevaMarca {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+}
+/* ══════════════════════════════════════════
+   EXPORTAR (Marcas): mismo diseño que Categorías / Reportes
+   Azul por defecto, rojo en el tema rojo.
+   ══════════════════════════════════════════ */
+html body .cys-marcas-page .cys-btn.cys-btn--export,
+html body .cys-marcas-page #cysExportTrigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .5rem !important;
+  height: 46px !important;
+  padding: 0 1.15rem !important;
+  border-radius: 999px !important;
+  font-size: .9rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--azul-claro) 8%, transparent) !important;
+  background-color: color-mix(in srgb, var(--azul-claro) 8%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 55%, transparent) !important;
+  color: var(--texto) !important;
+  transition: background .15s !important;
+}
+html body .cys-marcas-page .cys-btn.cys-btn--export:hover,
+html body .cys-marcas-page .cys-btn.cys-btn--export:focus,
+html body .cys-marcas-page .cys-btn.cys-btn--export:active,
+html body .cys-marcas-page .cys-export--open .cys-btn--export {
+  background: color-mix(in srgb, var(--azul-claro) 18%, transparent) !important;
+  background-color: color-mix(in srgb, var(--azul-claro) 18%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--texto) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* ── Tema ROJO ── */
+html:is(
+  [data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
+  [data-tema="red"], [data-theme="red"],
+  .tema-rojo, .theme-red, .rojo
+) body .cys-marcas-page .cys-btn.cys-btn--export {
+  background: color-mix(in srgb, var(--rojo, #d9534f) 12%, var(--fondo-card, #fff)) !important;
+  background-color: color-mix(in srgb, var(--rojo, #d9534f) 12%, var(--fondo-card, #fff)) !important;
+  border: 1px solid var(--rojo, #d9534f) !important;
+}
+html:is(
+  [data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
+  [data-tema="red"], [data-theme="red"],
+  .tema-rojo, .theme-red, .rojo
+) body .cys-marcas-page .cys-btn.cys-btn--export:is(:hover, :focus, :active),
+html:is(
+  [data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
+  [data-tema="red"], [data-theme="red"],
+  .tema-rojo, .theme-red, .rojo
+) body .cys-marcas-page .cys-export--open .cys-btn--export {
+  background: color-mix(in srgb, var(--rojo, #d9534f) 20%, var(--fondo-card, #fff)) !important;
+  background-color: color-mix(in srgb, var(--rojo, #d9534f) 20%, var(--fondo-card, #fff)) !important;
+  border-color: var(--rojo, #d9534f) !important;
+}
+
+/* ── Menú desplegable ── */
+html body .cys-marcas-page .cys-export__menu {
+  background-color: var(--fondo-card2, var(--fondo-card)) !important;
+  border: 1px solid color-mix(in srgb, var(--texto) 10%, transparent) !important;
+  border-radius: 16px !important;
+  padding: .4rem !important;
+  margin-top: .4rem !important;
+  min-width: 100% !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .10) !important;
+}
+html body .cys-marcas-page .cys-export__menu li {
+  display: flex !important;
+  align-items: center !important;
+  gap: .7rem !important;
+  padding: .6rem .8rem !important;
+  font-size: .9rem !important;
+  font-weight: 500 !important;
+  color: var(--texto) !important;
+  background: transparent !important;
+  border-radius: 10px !important;
+  white-space: nowrap !important;
+}
+html body .cys-marcas-page .cys-export__menu li + li { margin-top: .1rem; }
+html body .cys-marcas-page .cys-export__menu li:hover {
+  background: color-mix(in srgb, var(--texto) 6%, transparent) !important;
+  color: var(--texto) !important;
+}
+html body .cys-marcas-page .cys-export__menu li i { font-size: 1.1rem !important; }
+/* ══════════════════════════════════════════
+   FLECHAS DE ORDEN (Marcas): mismo look que DataTables en Reportes
+   ══════════════════════════════════════════ */
+html body .cys-table thead th.cys-sortable {
+  position: relative !important;
+  padding-right: 32px !important;
+  cursor: pointer;
+}
+
+html body .cys-table thead th.cys-sortable::before,
+html body .cys-table thead th.cys-sortable::after {
+  position: absolute !important;
+  right: 14px !important;
+  margin: 0 !important;
+  font-size: .7em !important;
+  line-height: 1 !important;
+  color: var(--azul-claro) !important;
+  opacity: .4 !important;
+}
+
+html body .cys-table thead th.cys-sortable::before {
+  content: "▲" !important;
+  top: calc(50% - 9px) !important;
+}
+
+html body .cys-table thead th.cys-sortable::after {
+  content: "▼" !important;
+  top: calc(50% + 1px) !important;
+}
+
+/* Flecha activa */
+html body .cys-table thead th.cys-sortable.cys-sort-asc::before,
+html body .cys-table thead th.cys-sortable.cys-sort-desc::after {
+  opacity: 1 !important;
+  color: var(--azul-claro) !important;
+}
+
+/* Quitar el color ámbar viejo de la flecha inactiva */
+html body .cys-table thead th.cys-sortable.cys-sort-asc::after,
+html body .cys-table thead th.cys-sortable.cys-sort-desc::before {
+  opacity: .4 !important;
+}
+/* ── Marcas: sin flechas visibles, el clic sigue ordenando ── */
+html body .cys-table thead th.cys-sortable::before,
+html body .cys-table thead th.cys-sortable::after {
+  content: none !important;
+  display: none !important;
+}
+html body .cys-table thead th.cys-sortable {
+  padding-right: 20px !important;
+  cursor: pointer;
+}
+/* ── Encabezado de tabla Marcas: igual al de Presentaciones ── */
+html body .cys-table-card .cys-table thead th {
+  background: color-mix(in srgb, var(--azul-claro) 7%, transparent) !important;
+  color: var(--azul-claro) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  white-space: nowrap;
+}
+/* ── Pie de tabla Marcas: texto + botones ovalados ── */
+html body .cys-table-footer .cys-table-count {
+  color: var(--texto-muted) !important;
+  font-size: 1rem !important;
+}
+html body .cys-table-footer .cys-page-btn,
+html body .cys-table-footer .cys-page-numbers a,
+html body .cys-table-footer .cys-page-numbers button {
+  width: 48px !important;
+  height: 36px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 25%, transparent) !important;
+  color: var(--texto-muted) !important;
+  font-size: .9rem !important;
+}
+html body .cys-table-footer .cys-page-btn:hover:not(:disabled),
+html body .cys-table-footer .cys-page-numbers a:hover,
+html body .cys-table-footer .cys-page-numbers button:hover {
+  background: color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--texto) !important;
+}
+html body .cys-table-footer .cys-page-numbers .cys-page-numbers__active {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--fondo) !important;
+  font-weight: 700 !important;
+}
+html body .cys-table-footer .cys-page-btn:disabled {
+  opacity: .5 !important;
+}
+/* ── Pie de tabla Marcas: centrado ── */
+html body .cys-table-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 16px !important;
+  text-align: center !important;
+}
+html body .cys-table-footer .cys-table-count {
+  margin: 0 !important;
+}
+html body .cys-table-footer .cys-pagination {
+  justify-content: center !important;
+}
+
+/* ══════════════════════════════════════════
+   ESTADO: badge con ícono (Activa / Inactiva)
+   ══════════════════════════════════════════ */
+html body .cys-table .cys-status {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 3px 10px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--cys-green) !important;
+  background: var(--cys-green-soft) !important;
+  border: 1px solid var(--cys-green-border) !important;
+}
+html body .cys-table .cys-status::before {
+  content: none !important;
+  display: none !important;
+}
+html body .cys-table .cys-status i {
+  font-size: 15px;
+  line-height: 1;
+}
+html body .cys-table .cys-status--inactiva {
+  color: var(--cys-red) !important;
+  background: var(--cys-red-soft) !important;
+  border-color: var(--cys-red-border) !important;
+}
+
+/* ══════════════════════════════════════════
+   MENÚ DE ACCIONES (tres puntos) — versión compacta
+   ══════════════════════════════════════════ */
+.cys-row-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Botón de los tres puntos: CUADRADO con esquinas redondeadas */
+html body .cys-marcas-page .cys-row-menu__trigger {
+  width: 46px !important;
+  height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--cys-accent-border) !important;
+  background: var(--cys-accent-soft) !important;
+  color: var(--cys-accent) !important;
+  font-size: 16px !important;
+  padding: 0 !important;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+html body .cys-marcas-page .cys-row-menu__trigger:hover {
+  background: color-mix(in srgb, var(--cys-accent) 24%, transparent) !important;
+}
+
+html body .cys-row-menu__list {
+  display: none;
+  position: fixed;
+  min-width: 160px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--cys-surface-alt);
+  border: 1px solid var(--cys-accent-border);
+  border-radius: 12px;
+  box-shadow: var(--cys-shadow);
+  z-index: 3000;
+}
+html body .cys-row-menu__list.cys-row-menu--open {
+  display: block;
+}
+html body .cys-row-menu__list li {
+  list-style: none;
+  text-align: left;
+}
+html body .cys-row-menu__list li + li {
+  border-top: 1px solid var(--cys-border-soft);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+html body .cys-row-menu__list form {
+  display: block;
+  margin: 0;
+}
+
+html body .cys-row-menu__list .cys-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 8px 12px !important;
+  border: none !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--cys-text) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+  cursor: pointer;
+}
+html body .cys-row-menu__list .cys-menu-item i {
+  font-size: 15px;
+}
+html body .cys-row-menu__list .cys-menu-item:hover {
+  background: color-mix(in srgb, var(--cys-text) 7%, transparent) !important;
+}
+html body .cys-row-menu__list .cys-menu-item--danger {
+  color: var(--cys-red) !important;
+}
+html body .cys-row-menu__list .cys-menu-item--danger:hover {
+  background: var(--cys-red-soft) !important;
+}
+html body .cys-row-menu__list .cys-menu-item--success {
+  color: var(--cys-green) !important;
+}
+html body .cys-row-menu__list .cys-menu-item--success:hover {
+  background: var(--cys-green-soft) !important;
+}
+
+/* ══════════════════════════════════════════
+   FILTROS (Marcas): botón + panel desplegable
+   Estilo igual al de Presentaciones
+   ══════════════════════════════════════════ */
+
+/* Fila: buscador + botón Filtros alineados */
+html body .cys-marcas-page .cys-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+
+/* ── Botón "Filtros" ── */
+html body .cys-marcas-page .cys-btn--filtros {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .45rem !important;
+  height: 42px !important;
+  padding: 0 1rem !important;
+  border-radius: 999px !important;
+  font-size: .95rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;     /* quita las MAYÚSCULAS */
+  letter-spacing: normal !important;
+  white-space: nowrap !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 55%, transparent) !important;
+  color: var(--azul-claro) !important;
+  box-shadow: none !important;
+}
+html body .cys-marcas-page .cys-btn--filtros:hover,
+html body .cys-marcas-page .cys-btn--filtros[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+}
+
+.cys-filtro-chevron {
+  font-size: .7rem;
+  transition: transform .2s ease;
+}
+.cys-btn--filtros[aria-expanded="true"] > .cys-filtro-chevron {
+  transform: rotate(180deg);
+}
+
+/* Badge con la cantidad de filtros activos */
+.cys-filtros-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--azul-claro);
+  color: var(--fondo);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Panel desplegable ── */
+html body .cys-marcas-page .cys-filtros-panel {
+  flex: 1 1 100% !important;
+  padding: 1rem !important;
+  background: color-mix(in srgb, var(--texto) 3%, transparent) !important;
+  border: 1px solid var(--azul-borde) !important;
+  border-radius: 12px !important;
+  overflow: visible !important;
+}
+.cys-filtros-panel[hidden] {
+  display: none !important;
+}
+
+/* Cuadrícula: Estado + Limpiar filtros en la misma fila */
+html body .cys-marcas-page .cys-filtros-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  align-items: end !important;
+}
+
+.cys-filtro-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Etiqueta: sin mayúsculas, como en Presentaciones */
+html body .cys-marcas-page .cys-filtro-label {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  color: color-mix(in srgb, var(--azul-claro) 85%, var(--texto)) !important;
+}
+
+/* ── Select de estado: rectangular con esquinas suaves ── */
+html body .cys-marcas-page .cys-filtro-item .cys-select {
+  width: 100% !important;
+}
+html body .cys-marcas-page .cys-filtro-item .cys-select__trigger {
+  height: 42px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  font-size: .95rem !important;
+  font-weight: 500 !important;
+  background-color: var(--fondo-card2, var(--cys-surface-alt)) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 22%, transparent) !important;
+  color: var(--texto) !important;
+}
+html body .cys-marcas-page .cys-filtro-item .cys-select__trigger:hover,
+html body .cys-marcas-page .cys-filtro-item .cys-select--open .cys-select__trigger {
+  border-color: var(--azul-claro) !important;
+}
+
+/* Menú del select */
+html body .cys-marcas-page .cys-filtro-item .cys-select__menu {
+  border-radius: 10px !important;
+  padding: 4px !important;
+}
+html body .cys-marcas-page .cys-filtro-item .cys-select__menu li {
+  border-radius: 8px !important;
+  padding: 9px 12px !important;
+}
+
+/* ── Botón "Limpiar filtros": píldora del ancho de su celda ── */
+html body .cys-marcas-page .cys-btn--limpiar {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .5rem !important;
+  width: 100% !important;
+  height: 42px !important;
+  padding: 0 1rem !important;
+  border-radius: 999px !important;
+  font-size: .95rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;     /* quita las MAYÚSCULAS */
+  letter-spacing: normal !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 55%, transparent) !important;
+  color: var(--azul-claro) !important;
+  box-shadow: none !important;
+}
+html body .cys-marcas-page .cys-btn--limpiar:hover {
+  background: color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-claro) !important;
+}
+
+/* ── Móvil ── */
+@media (max-width: 960px) {
+  html body .cys-marcas-page .cys-toolbar {
+    flex-direction: row !important;
+  }
+  html body .cys-marcas-page .cys-search {
+    flex: 1 1 100% !important;
+  }
+  html body .cys-marcas-page .cys-btn--filtros {
+    flex: 1 1 100% !important;
+  }
+  html body .cys-marcas-page .cys-filtros-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+/* ══════════════════════════════════════════════════════════
+   MARCAS — Primera mayúscula, resto minúscula en TODO
+   excepto los encabezados de las TABLAS (siempre MAYÚSCULAS)
+   ══════════════════════════════════════════════════════════ */
+
+/* 1) Toda la página y sus modales: sin mayúsculas forzadas */
+html body .cys-marcas-page,
+html body .cys-marcas-page *,
+html body .cys-marcas-page *::before,
+html body .cys-marcas-page *::after,
+html body .cys-modal-overlay,
+html body .cys-modal-overlay *,
+html body .cys-table-footer,
+html body .cys-table-footer * {
+  text-transform: none !important;
+}
+
+/* Etiquetas y títulos: espaciado normal (antes iban con espaciado de mayúsculas) */
+html body .cys-marcas-page .cys-kpi__label,
+html body .cys-marcas-page .cys-date-field label,
+html body .cys-marcas-page .cys-filtro-label,
+html body .cys-marcas-page .cys-btn {
+  letter-spacing: .02em !important;
+}
+
+/* 2) Los encabezados de la TABLA vuelven a MAYÚSCULAS */
+html body .cys-table thead th,
+html body .cys-table thead th *,
+html body .cys-table-card .cys-table thead th,
+html body .cys-marcas-page .cys-table thead th,
+html body .cys-marcas-page .cys-table thead th * {
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+}
+/* ══════════════════════════════════════════════════════════
+   MARCAS — tarjetas y etiquetas: primera mayúscula, resto minúscula
+   (selectores más específicos para ganar a las reglas "blindadas")
+   ══════════════════════════════════════════════════════════ */
+
+/* Tarjetas: "Marcas", "Activas", "Inactivas" */
+html body .cys-marcas-page .cys-stats .cys-kpi .cys-kpi__body .cys-kpi__label,
+html body .cys-marcas-page .cys-kpi .cys-kpi__label,
+html body .cys-marcas-page .cys-kpi--total .cys-kpi__label,
+html body .cys-marcas-page .cys-kpi--active .cys-kpi__label,
+html body .cys-marcas-page .cys-kpi--inactive .cys-kpi__label {
+  text-transform: none !important;
+  letter-spacing: .02em !important;
+}
+
+/* Etiquetas "Desde" y "Hasta" */
+html body .cys-marcas-page .cys-page-header .cys-date-field label,
+html body .cys-marcas-page .cys-page-header__right .cys-date-field label {
+  text-transform: none !important;
+  letter-spacing: .02em !important;
+}
+
+/* Botones de la barra superior */
+html body .cys-marcas-page .cys-page-header .cys-btn,
+html body .cys-marcas-page .cys-toolbar .cys-btn,
+html body .cys-marcas-page .cys-filtros-panel .cys-btn {
+  text-transform: none !important;
+}
+
+/* Los encabezados de la TABLA siguen en MAYÚSCULAS */
+html body .cys-marcas-page .cys-table-card .cys-table thead th,
+html body .cys-marcas-page .cys-table-card .cys-table thead th * {
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+}
+/* ══════════ PAGINACIÓN — diseño Presentaciones ══════════ */
+html body .cys-table-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  text-align: center !important;
+}
+html body .cys-table-footer .cys-table-count {
+  font-size: .95rem !important;
+  font-weight: 500 !important;
+  color: var(--texto-muted) !important;
+}
+html body .cys-table-footer .cys-pagination,
+html body .cys-table-footer .cys-page-numbers {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+html body .cys-table-footer .cys-page-btn,
+html body .cys-table-footer .cys-page-numbers a,
+html body .cys-table-footer .cys-page-numbers button {
+  min-width: 42px !important;
+  width: auto !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 45%, transparent) !important;
+  color: var(--azul-claro) !important;
+  font-size: .95rem !important;
+  font-weight: 700 !important;
+}
+html body .cys-table-footer .cys-page-btn:hover:not(:disabled),
+html body .cys-table-footer .cys-page-numbers a:hover,
+html body .cys-table-footer .cys-page-numbers button:hover {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-claro) !important;
+}
+html body .cys-table-footer .cys-page-numbers .cys-page-numbers__active {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: #fff !important;
+}
+html body .cys-table-footer .cys-page-btn:disabled {
+  background: transparent !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
+  color: var(--texto-muted) !important;
+  opacity: .55 !important;
+}
+html body .cys-table-footer .cys-page-ellipsis {
+  color: var(--azul-claro) !important;
+}

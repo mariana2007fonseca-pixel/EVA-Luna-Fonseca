@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: eva-vanessa-amado
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    healthCheckPath: /usuarios/login/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_USE_SQLITE
+        value: "True"

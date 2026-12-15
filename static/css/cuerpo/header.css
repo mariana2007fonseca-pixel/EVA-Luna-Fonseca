@@ -1,0 +1,189 @@
+/* ── Menú de usuario (hover) ── */
+#userHoverWrapper {
+  position: relative;
+}
+
+#userDropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--fondo-card2);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 25%, transparent);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+  z-index: 100;
+}
+
+#userHoverWrapper:hover #userDropdown {
+  display: block;
+}
+
+.cys-sb-user {
+  border-radius: 10px 10px 0 0;
+}
+
+#userDropdown div {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem 1rem;
+  font-size: .8rem;
+  color: var(--azul-claro);
+  text-decoration: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: background .2s;
+}
+
+#userDropdown div:hover {
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent);
+}
+
+/* ── Links del sidebar / header ── */
+.cys-sb-link:hover,
+.cys-sb-sublink:hover {
+  background: color-mix(in srgb, var(--azul-claro) 8%, transparent) !important;
+  color: var(--azul-claro) !important;
+  border-color: var(--azul-borde) !important;
+}
+
+.cys-sb-link:hover i,
+.cys-sb-sublink:hover i {
+  color: var(--azul-claro) !important;
+}
+
+.disabled-link {
+  opacity: .6;
+  cursor: default !important;
+  pointer-events: none;
+}
+
+.cys-sb-link {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+}
+
+.cys-sb-link span {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.cys-sb-link .bi-chevron-down {
+  transition: transform .25s ease;
+}
+
+.cys-sb-link[aria-expanded="true"] .bi-chevron-down {
+  transform: rotate(180deg);
+}
+
+.collapse .cys-sb-sublink {
+  margin-left: .7rem;
+}
+
+/* ── Ícono de la campana: siempre sigue el tema (claro y oscuro) ── */
+.bi-bell,
+.bi-bell-fill {
+  color: var(--azul-claro) !important;
+}
+
+/* ══════════════════════════════════════════
+   CAMPANA DE NOTIFICACIONES
+   (sobrescribe Bootstrap y las reglas genéricas de este archivo)
+   FIX modo claro v2: mayor especificidad (ID + clase), opacity forzada
+   a 1, pestañas con color sólido y texto secundario más oscuro.
+   ══════════════════════════════════════════ */
+
+/* Contenedor del desplegable */
+#notif-dropdown-menu {
+  background-color: var(--fondo-card2) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 25%, transparent) !important;
+  color: var(--texto, #1e293b) !important;
+}
+
+/* Nada dentro del desplegable queda atenuado */
+#notif-dropdown-menu,
+#notif-dropdown-menu * {
+  opacity: 1 !important;
+}
+
+/* 1. Pestañas (Stock, Compras, Historial) */
+#notif-dropdown-menu .notif-tab-btn,
+#notif-dropdown-menu .notif-tab-btn * {
+  color: var(--texto, #1e293b) !important;
+  background: transparent !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+
+#notif-dropdown-menu .notif-tab-btn:hover,
+#notif-dropdown-menu .notif-tab-btn:hover * {
+  color: var(--azul-claro) !important;
+}
+
+#notif-dropdown-menu .notif-tab-btn.active,
+#notif-dropdown-menu .notif-tab-btn.active * {
+  color: var(--azul-claro) !important;
+  background: transparent !important;
+}
+
+#notif-dropdown-menu .notif-tab-btn.active {
+  border-color: var(--azul-claro) var(--azul-claro) transparent !important;
+}
+
+/* 2. Mensajes de alerta (ítems dinámicos dentro de los paneles) */
+#notif-dropdown-menu .dropdown-item,
+#notif-dropdown-menu .dropdown-item *,
+#notif-dropdown-menu p,
+#notif-dropdown-menu li,
+#notif-dropdown-menu a:not(.notif-footer-link),
+#notif-dropdown-menu span,
+#notif-dropdown-menu strong,
+#notif-dropdown-menu b,
+#notif-dropdown-menu div {
+  color: var(--texto, #1e293b) !important;
+}
+
+#notif-dropdown-menu .dropdown-item {
+  background-color: transparent !important;
+  font-weight: 500;
+}
+
+#notif-dropdown-menu .dropdown-item:hover,
+#notif-dropdown-menu .dropdown-item:focus {
+  background-color: color-mix(in srgb, var(--azul-claro) 14%, transparent) !important;
+}
+
+#notif-dropdown-menu .dropdown-item:hover,
+#notif-dropdown-menu .dropdown-item:hover *,
+#notif-dropdown-menu .dropdown-item:focus,
+#notif-dropdown-menu .dropdown-item:focus * {
+  color: var(--texto, #1e293b) !important;
+}
+
+/* Texto secundario dentro de los mensajes ("0 uds — crítico", fechas) */
+#notif-dropdown-menu .dropdown-item small,
+#notif-dropdown-menu .dropdown-item small *,
+#notif-dropdown-menu small,
+#notif-dropdown-menu .text-muted {
+  color: color-mix(in srgb, var(--texto, #1e293b) 85%, transparent) !important;
+  font-weight: 500;
+}
+
+/* 3. Enlace inferior ("Ver stock completo →") */
+#notif-dropdown-menu .notif-footer-link,
+.notif-footer-link {
+  color: var(--azul-claro) !important;
+  font-weight: 600;
+  border-top: 1px solid color-mix(in srgb, var(--azul-claro) 15%, transparent);
+}
+
+#notif-dropdown-menu .notif-footer-link:hover,
+.notif-footer-link:hover {
+  background-color: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  color: var(--azul-borde) !important;
+}
